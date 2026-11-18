@@ -203,7 +203,6 @@ onMounted(async () => {
     <div>
         <header class="km-header">
             <button type="button" class="km-brand" @click="logoClick" :aria-label="t('title')">
-                <img class="km-brand__mark" src="/logo.svg" alt="" width="32" height="32" />
                 <span class="km-brand__name">Ender <span>Mail</span></span>
             </button>
             <nav class="km-header__nav" v-if="!isMobile">
@@ -272,11 +271,6 @@ onMounted(async () => {
     background: none;
     color: var(--km-text);
     cursor: pointer;
-    border-radius: var(--km-radius-sm);
-}
-
-.km-brand__mark {
-    flex: 0 0 auto;
     border-radius: var(--km-radius-sm);
 }
 

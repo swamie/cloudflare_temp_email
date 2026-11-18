@@ -49,8 +49,8 @@ export default defineConfig({
         name: 'Ender Mail',
         short_name: 'Ender Mail',
         description: 'Ender Mail: private, disposable email addresses',
-        theme_color: '#110c1d',
-        background_color: '#110c1d',
+        theme_color: '#000000',
+        background_color: '#000000',
         icons: [
           {
             src: '/logo.png',
