@@ -4,9 +4,7 @@ const year = new Date().getFullYear()
 
 <template>
     <footer class="km-footer">
-        <span>© {{ year }} Kimolo</span>
-        <span aria-hidden="true">·</span>
-        <a href="https://admin.kimolo.dev" target="_blank" rel="noopener noreferrer">Admin ↗</a>
+        <span>© {{ year }} Ender</span>
     </footer>
 </template>
 

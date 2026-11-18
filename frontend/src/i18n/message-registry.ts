@@ -578,7 +578,7 @@ export const MESSAGE_REGISTRY = {
       "zh": "状态"
     },
     "title": {
-      "en": "Kimolo Mail",
+      "en": "Ender Mail",
       "zh": "Cloudflare 临时邮件"
     },
     "userCenter": {
@@ -1494,7 +1494,7 @@ export const MESSAGE_REGISTRY = {
       "en": "User center",
       "zh": "用户中心"
     },
-    "heroTitle": { "en": "Temporary email on kimolo.dev", "zh": "kimolo.dev 临时邮箱" },
+    "heroTitle": { "en": "Temporary email on ender.market", "zh": "ender.market 临时邮箱" },
     "heroSubtitle": { "en": "Make an address, read what arrives, delete it when you're done.", "zh": "创建地址，查看收到的邮件，用完即删。" }
   },
   "views.admin.SendBox": {

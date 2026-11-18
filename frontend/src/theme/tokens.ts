@@ -1,4 +1,4 @@
-// Kimolo Mail theme: change the look here. Colours are the kimolo.dev purple palette
+// Ender Mail theme: change the look here. Colours are still the kimolo.dev purple palette (placeholder)
 // (converted from oklch, since Naive UI derives hover/pressed shades from hex).
 import type { GlobalThemeOverrides } from 'naive-ui'
 

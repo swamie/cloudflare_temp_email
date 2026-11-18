@@ -204,7 +204,7 @@ onMounted(async () => {
         <header class="km-header">
             <button type="button" class="km-brand" @click="logoClick" :aria-label="t('title')">
                 <img class="km-brand__mark" src="/logo.svg" alt="" width="32" height="32" />
-                <span class="km-brand__name">Kimolo <span>Mail</span></span>
+                <span class="km-brand__name">Ender <span>Mail</span></span>
             </button>
             <nav class="km-header__nav" v-if="!isMobile">
                 <n-menu mode="horizontal" :options="menuOptions" responsive />

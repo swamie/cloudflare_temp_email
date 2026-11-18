@@ -46,9 +46,9 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
       },
       manifest: {
-        name: 'Kimolo Mail',
-        short_name: 'Kimolo Mail',
-        description: 'Kimolo Mail: private, disposable email addresses',
+        name: 'Ender Mail',
+        short_name: 'Ender Mail',
+        description: 'Ender Mail: private, disposable email addresses',
         theme_color: '#110c1d',
         background_color: '#110c1d',
         icons: [
