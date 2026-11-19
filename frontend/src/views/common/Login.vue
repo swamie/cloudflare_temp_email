@@ -40,8 +40,22 @@ const router = useRouter()
 
 const {
     jwt, loading, openSettings,
-    showAddressCredential, userSettings, addressPassword
+    showAddressCredential, userSettings, addressPassword, adminAuth
 } = useGlobalState()
+
+// An admin (password or admin-role user) is asked whether a new address should be permanent.
+const isAdminLoggedIn = computed(() => !!adminAuth.value || !!userSettings.value.is_admin)
+const showKeepPrompt = ref(false)
+let keepResolve = null
+const askKeep = () => new Promise((resolve) => {
+    keepResolve = resolve
+    showKeepPrompt.value = true
+})
+const answerKeep = (yes) => {
+    showKeepPrompt.value = false
+    keepResolve?.(yes)
+    keepResolve = null
+}
 
 const tabValue = ref('signin')
 const credential = ref('')
@@ -177,6 +191,18 @@ const newEmail = async () => {
             cfToken.value,
             subdomainMode.value === "random"
         );
+        // Ask before logging in to the new address: that swaps this page for the inbox and would hide the question.
+        if (isAdminLoggedIn.value && res["address_id"] && await askKeep()) {
+            try {
+                await api.fetch(`/admin/address/${res["address_id"]}/keep`, {
+                    method: 'POST',
+                    body: JSON.stringify({ keep: true })
+                });
+                message.success(t('keepOn'));
+            } catch (error) {
+                message.error(error.message || "error");
+            }
+        }
         jwt.value = res["jwt"];
         addressPassword.value = res["password"] || '';
         await api.getSettings();
@@ -257,6 +283,14 @@ onMounted(async () => {
 
 <template>
     <div>
+        <n-modal v-model:show="showKeepPrompt" preset="dialog" :title="t('keepTitle')" :closable="false"
+            :mask-closable="false" :close-on-esc="false">
+            <p>{{ t('keepTip') }}</p>
+            <template #action>
+                <n-button @click="answerKeep(false)">{{ t('keepNo') }}</n-button>
+                <n-button type="primary" @click="answerKeep(true)">{{ t('keepYes') }}</n-button>
+            </template>
+        </n-modal>
         <n-alert v-if="userSettings.user_email" :show-icon="false" :bordered="false" closable>
             <span>{{ t('bindUserInfo') }}</span>
         </n-alert>

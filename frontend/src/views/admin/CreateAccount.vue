@@ -14,6 +14,7 @@ const message = useMessage()
 const { t } = useScopedI18n('views.admin.CreateAccount')
 
 const enablePrefix = ref(true)
+const keep = ref(false)
 const subdomainMode = ref("normal")
 const customSubdomain = ref("")
 const emailName = ref("")
@@ -86,6 +87,7 @@ const newEmail = async () => {
                 enableRandomSubdomain: subdomainMode.value === "random",
                 name: emailName.value,
                 domain,
+                keep: keep.value,
             })
         })
         result.value = res["jwt"];
@@ -148,6 +150,12 @@ onMounted(async () => {
                         <n-input v-model:value="customSubdomain" />
                         <n-input-group-label>.{{ emailDomain }}</n-input-group-label>
                     </n-input-group>
+                </div>
+            </n-form-item-row>
+            <n-form-item-row :label="t('permanent')">
+                <div style="width: 100%;">
+                    <n-switch v-model:value="keep" :round="false" />
+                    <p style="margin: 8px 0 0; opacity: 0.75;">{{ t('permanentTip') }}</p>
                 </div>
             </n-form-item-row>
             <n-button @click="newEmail" type="primary" block :loading="loading"

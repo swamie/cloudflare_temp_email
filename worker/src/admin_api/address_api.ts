@@ -47,7 +47,7 @@ const listAddresses = async (c: Context<HonoCustomType>) => {
 };
 
 const createNewAddress = async (c: Context<HonoCustomType>) => {
-    const { name, domain, enablePrefix, enableRandomSubdomain } = await c.req.json();
+    const { name, domain, enablePrefix, enableRandomSubdomain, keep } = await c.req.json();
     const msgs = i18n.getMessagesbyContext(c);
     if (!name) {
         return c.text(msgs.RequiredFieldMsg, 400)
@@ -62,6 +62,9 @@ const createNewAddress = async (c: Context<HonoCustomType>) => {
             enableCheckNameRegex: false,
             sourceMeta: 'admin'
         });
+        if (keep === true) {
+            await c.env.DB.prepare(`UPDATE address SET keep = 1 WHERE id = ?`).bind(res.address_id).run();
+        }
         return c.json(res);
     } catch (e) {
         return c.text(`${msgs.FailedCreateAddressMsg}: ${(e as Error).message}`, 400)
