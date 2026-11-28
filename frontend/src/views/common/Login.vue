@@ -40,8 +40,12 @@ const router = useRouter()
 
 const {
     jwt, loading, openSettings,
-    showAddressCredential, userSettings, addressPassword
+    showAddressCredential, userSettings, addressPassword, adminAuth
 } = useGlobalState()
+
+// An admin (password or admin-role user) gets a "Permanent email?" switch when creating an address.
+const isAdminLoggedIn = computed(() => !!adminAuth.value || !!userSettings.value.is_admin)
+const makePermanent = ref(false)
 
 const tabValue = ref('signin')
 const credential = ref('')
@@ -177,6 +181,18 @@ const newEmail = async () => {
             cfToken.value,
             subdomainMode.value === "random"
         );
+        // Mark it permanent before logging in to the new address (that swaps this page for the inbox).
+        if (isAdminLoggedIn.value && makePermanent.value && res["address_id"]) {
+            try {
+                await api.fetch(`/admin/address/${res["address_id"]}/keep`, {
+                    method: 'POST',
+                    body: JSON.stringify({ keep: true })
+                });
+                message.success(t('keepOn'));
+            } catch (error) {
+                message.error(error.message || "error");
+            }
+        }
         jwt.value = res["jwt"];
         addressPassword.value = res["password"] || '';
         await api.getSettings();
@@ -355,6 +371,10 @@ onMounted(async () => {
                                     <n-input-group-label>.{{ emailDomain }}</n-input-group-label>
                                 </n-input-group>
                             </div>
+                        </n-form-item-row>
+                        <n-form-item-row v-if="isAdminLoggedIn" :label="t('keepTitle')">
+                            <n-switch data-testid="permanent-switch" v-model:value="makePermanent" />
+                            <span style="margin-left: 12px; opacity: 0.75;">{{ t('keepTip') }}</span>
                         </n-form-item-row>
                         <Turnstile v-model:value="cfToken" />
                         <n-button type="primary" size="large" block strong @click="newEmail" :loading="loading"
