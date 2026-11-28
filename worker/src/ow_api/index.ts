@@ -3,17 +3,14 @@
 // Behind its own password (OW_PASSWORD secret) on top of the site password. Account passwords are stored encrypted.
 import { Context, Hono } from 'hono';
 
-import { commonParseMail } from '../common';
 import { resolveRawEmail } from '../gzip';
 import { RawMailRow } from '../models';
 import { getDomains } from '../utils';
-import { codeFromBody, isBlizzardSender, kindOf, subjectOf } from './blizzard';
+import { BlizzardMail, CHANGE_PAUSE_MS, codeOf, decide, isBlizzardSender, subjectOf } from './blizzard';
 
 export const api = new Hono<HonoCustomType>();
 type Ctx = Context<HonoCustomType>;
 
-const CODE_MAX_AGE_MIN = 10;   // Blizzard: "The code will expire in 10 minutes"
-const CHANGE_PAUSE_MIN = 60;   // no codes for this long after an email says account details changed
 const RANK_TTL_MIN = 60;       // OverFast caches profiles for an hour itself
 const MAX_FAILS = 10;          // wrong page passwords per IP per 15 minutes
 const ROLES = ['tank', 'damage', 'support', 'open'] as const;
@@ -129,30 +126,20 @@ api.post('/ow_api/accounts/:id/reveal', async (c) => {
     return c.json({ message: 'field must be email or password' }, 400);
 });
 
-// Newest login code for this account, or why there is none. Reads only Blizzard mail to this account's address.
+// Newest login code for this account, or why there is none (rules in blizzard.ts). Reads only Blizzard's account
+// mailer's emails to this account's address, from the last hour.
 api.post('/ow_api/accounts/:id/code', async (c) => {
     const row = await getAccount(c);
     if (!row) return c.json({ message: 'Account not found' }, 404);
     const { results } = await c.env.DB.prepare(
         `SELECT * FROM raw_mails WHERE address = ? AND created_at >= datetime('now', ?) ORDER BY id DESC LIMIT 30`
-    ).bind(row.email, `-${CHANGE_PAUSE_MIN} minutes`).all<RawMailRow & { source: string, created_at: string }>();
-
-    let latestCode: { raw: string, at: number } | null = null;
+    ).bind(row.email, `-${CHANGE_PAUSE_MS / 60_000} minutes`).all<RawMailRow & { source: string, created_at: string }>();
+    const mails: BlizzardMail[] = [];
     for (const mail of results.filter(m => isBlizzardSender(m.source))) {
         const raw = await resolveRawEmail(mail);
-        const kind = kindOf(subjectOf(raw));
-        const at = utcMs(mail.created_at);
-        if (kind === 'change') {
-            return c.json({ status: 'paused', changed_at: at, until: at + CHANGE_PAUSE_MIN * 60_000 });
-        }
-        if (kind === 'code' && !latestCode && Date.now() - at <= CODE_MAX_AGE_MIN * 60_000) latestCode = { raw, at };
+        mails.push({ at: utcMs(mail.created_at), subject: subjectOf(raw), code: codeOf(raw) });
     }
-    if (!latestCode) return c.json({ status: 'none' });
-    // Only the one email that is shown gets fully parsed (keeps CPU low).
-    const parsed = await commonParseMail({ rawEmail: latestCode.raw });
-    const code = parsed ? codeFromBody(parsed.text, parsed.html) : null;
-    if (!code) return c.json({ status: 'unreadable', received_at: latestCode.at });
-    return c.json({ status: 'ok', code, received_at: latestCode.at });
+    return c.json(decide(mails, Date.now()));
 });
 
 type RoleRank = { division: string, tier: number, rank_icon: string } | null;
