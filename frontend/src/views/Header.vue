@@ -239,7 +239,7 @@ onMounted(async () => {
                 </div>
             </n-drawer-content>
         </n-drawer>
-        <n-modal v-model:show="showAuth" :closable="false" :closeOnEsc="false" :maskClosable="false" preset="dialog"
+        <n-modal :show="showAuth && !route.path.endsWith('/overwatch')" :closable="false" :closeOnEsc="false" :maskClosable="false" preset="dialog"
             :title="t('accessHeader')" :show-icon="false" style="max-width: 420px;">
             <p class="km-modal-tip">{{ t('accessTip') }}</p>
             <n-input v-model:value="auth" type="password" show-password-on="click" size="large" @keyup.enter="authFunc" />

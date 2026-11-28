@@ -3,7 +3,8 @@
 // Blizzard writes each email in the account's language (English and Spanish seen), so nothing here depends on wording.
 // What 13 real noreply@battle.net emails (Nov 2026) show:
 //   - The security-code email puts the code in one <em> styled color #3ed500. No other email has that colour.
-//   - A new-device login sends an alert first ("...safe with a security check"), then the code within a minute.
+//   - A new-device login sends an alert ("...safe with a security check") and the code, in either order: alert then
+//     code up to a minute later (Nov 13), or code then alert 2 seconds later (Nov 28, Spanish).
 //   - Everything else (email verification, password / account change notices) has no code.
 // Blizzard uses the same code email for logging in and for some account changes, and it does not say which.
 // So: the newest code is shown only while no other kind of Blizzard email (a change) came in the last hour.
@@ -16,8 +17,9 @@ export type CodeDecision =
 
 export const CODE_MAX_AGE_MS = 10 * 60_000;   // "The code will expire in 10 minutes"
 export const CHANGE_PAUSE_MS = 60 * 60_000;   // no codes for an hour after a change email
-const ALERT_BEFORE_CODE_MS = 2 * 60_000;      // a login alert is followed by its code within this
-const LOGIN_ALERT_SUBJECT = /safe with a security check/i;
+const ALERT_BEFORE_CODE_MS = 2 * 60_000;      // a login alert sent before its code comes this much earlier at most
+const ALERT_AFTER_CODE_MS = 30_000;           // ...or this much later; a real change notice took 2 minutes (Nov 13)
+const LOGIN_ALERT_SUBJECT = /safe with a security check|segura con una verificaci/i;
 
 // Only Blizzard's account mailer; newsletters from other Blizzard addresses are ignored.
 export const isBlizzardSender = (source: string): boolean => (source || '').trim().toLowerCase() === 'noreply@battle.net';
@@ -51,7 +53,7 @@ export const decide = (mails: BlizzardMail[], now: number): CodeDecision => {
     const sorted = [...mails].sort((a, b) => a.at - b.at);
     const codes = sorted.filter(m => m.code);
     const isLoginAlert = (m: BlizzardMail) => LOGIN_ALERT_SUBJECT.test(m.subject)
-        || codes.some(c => c.at >= m.at && c.at - m.at <= ALERT_BEFORE_CODE_MS);
+        || codes.some(c => c.at - m.at <= ALERT_BEFORE_CODE_MS && m.at - c.at <= ALERT_AFTER_CODE_MS);
     const change = sorted.filter(m => !m.code && !isLoginAlert(m)).pop();
     if (change && now - change.at < CHANGE_PAUSE_MS) {
         return { status: 'paused', changed_at: change.at, until: change.at + CHANGE_PAUSE_MS, subject: change.subject };

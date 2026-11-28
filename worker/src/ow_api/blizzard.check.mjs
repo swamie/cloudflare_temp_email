@@ -47,6 +47,15 @@ assert.equal(decide(nov13Changed, at(260 + 3601)).status, 'none', 'pause ends af
 const esLogin = [m(0, 'Ayúdanos a mantener segura tu cuenta de Battle.net'), m(40, 'Verificación de cuenta de Battle.net', 'ES4X2K')];
 assert.deepEqual(decide(esLogin, at(60)), { status: 'ok', code: 'ES4X2K', received_at: at(40) });
 
+// Nov 28, idk (Spanish, real): code first, login alert 2 s after it -> the code is shown
+const esReal = [m(0, 'Verificación de cuenta de Battle.net', 'C96L89'),
+    m(2, 'Ayúdanos a mantener tu cuenta de Battle.net segura con una verificación de seguridad.')];
+assert.deepEqual(decide(esReal, at(30)), { status: 'ok', code: 'C96L89', received_at: at(0) });
+// the same with an alert subject we do not know: still a login alert by timing
+assert.equal(decide([esReal[0], m(2, 'Unknown wording')], at(30)).status, 'ok');
+// a change notice a minute after a code is not mistaken for the alert
+assert.equal(decide([esReal[0], m(60, 'Mi cuenta de Battle.net - Aviso de cambio de contraseña')], at(70)).status, 'paused');
+
 // Nov 28, idk (Spanish): email verification then password change notice -> paused, no code
 const idk = [m(0, 'Correo de verificación de tu cuenta de Battle.net - Acción requerida'),
     m(60, 'Mi cuenta de Battle.net - Aviso de cambio de contraseña')];
