@@ -1,6 +1,7 @@
 <script setup>
 // Overwatch accounts (kimolo addition, English only): ranks, copy email/password, one-click Battle.net login codes.
-// Worker side: worker/src/ow_api. The page password is kept in this browser until "Lock".
+// Worker side: worker/src/ow_api. Only the page password is needed (the site password is skipped here, see Header.vue).
+// It is kept in this browser until "Lock".
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useStorage } from '@vueuse/core'
 import { api } from '../api'

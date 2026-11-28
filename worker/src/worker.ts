@@ -60,6 +60,7 @@ app.use('/*', async (c, next) => {
 	const passwords = getPasswords(c);
 	if (!c.req.path.startsWith("/open_api")
 		&& !c.req.path.startsWith("/telegram/")
+		&& !c.req.path.startsWith("/ow_api/") // own OW_PASSWORD + lockout, so the page needs only that password
 		&& passwords && passwords.length > 0
 	) {
 		const auth = c.req.raw.headers.get("x-custom-auth");
