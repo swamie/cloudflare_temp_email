@@ -2863,20 +2863,12 @@ export const MESSAGE_REGISTRY = {
   },
   "views.common.Login": {
     "keepTitle": {
-      "en": "Keep this address permanently?",
-      "zh": "要永久保留这个邮箱吗?"
+      "en": "Permanent email?",
+      "zh": "永久邮箱?"
     },
     "keepTip": {
       "en": "A permanent address and its emails are never deleted by cleanup, and can't be deleted until you turn Permanent off in the admin page.",
       "zh": "永久邮箱及其邮件不会被自动清理删除, 需在管理后台关闭永久后才能删除"
-    },
-    "keepYes": {
-      "en": "Yes, keep it",
-      "zh": "是, 永久保留"
-    },
-    "keepNo": {
-      "en": "No, normal address",
-      "zh": "否, 普通邮箱"
     },
     "keepOn": {
       "en": "Address is now permanent",

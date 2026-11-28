@@ -43,19 +43,9 @@ const {
     showAddressCredential, userSettings, addressPassword, adminAuth
 } = useGlobalState()
 
-// An admin (password or admin-role user) is asked whether a new address should be permanent.
+// An admin (password or admin-role user) gets a "Permanent email?" switch when creating an address.
 const isAdminLoggedIn = computed(() => !!adminAuth.value || !!userSettings.value.is_admin)
-const showKeepPrompt = ref(false)
-let keepResolve = null
-const askKeep = () => new Promise((resolve) => {
-    keepResolve = resolve
-    showKeepPrompt.value = true
-})
-const answerKeep = (yes) => {
-    showKeepPrompt.value = false
-    keepResolve?.(yes)
-    keepResolve = null
-}
+const makePermanent = ref(false)
 
 const tabValue = ref('signin')
 const credential = ref('')
@@ -191,8 +181,8 @@ const newEmail = async () => {
             cfToken.value,
             subdomainMode.value === "random"
         );
-        // Ask before logging in to the new address: that swaps this page for the inbox and would hide the question.
-        if (isAdminLoggedIn.value && res["address_id"] && await askKeep()) {
+        // Mark it permanent before logging in to the new address (that swaps this page for the inbox).
+        if (isAdminLoggedIn.value && makePermanent.value && res["address_id"]) {
             try {
                 await api.fetch(`/admin/address/${res["address_id"]}/keep`, {
                     method: 'POST',
@@ -283,14 +273,6 @@ onMounted(async () => {
 
 <template>
     <div>
-        <n-modal v-model:show="showKeepPrompt" preset="dialog" :title="t('keepTitle')" :closable="false"
-            :mask-closable="false" :close-on-esc="false">
-            <p>{{ t('keepTip') }}</p>
-            <template #action>
-                <n-button @click="answerKeep(false)">{{ t('keepNo') }}</n-button>
-                <n-button type="primary" @click="answerKeep(true)">{{ t('keepYes') }}</n-button>
-            </template>
-        </n-modal>
         <n-alert v-if="userSettings.user_email" :show-icon="false" :bordered="false" closable>
             <span>{{ t('bindUserInfo') }}</span>
         </n-alert>
@@ -389,6 +371,10 @@ onMounted(async () => {
                                     <n-input-group-label>.{{ emailDomain }}</n-input-group-label>
                                 </n-input-group>
                             </div>
+                        </n-form-item-row>
+                        <n-form-item-row v-if="isAdminLoggedIn" :label="t('keepTitle')">
+                            <n-switch data-testid="permanent-switch" v-model:value="makePermanent" />
+                            <span style="margin-left: 12px; opacity: 0.75;">{{ t('keepTip') }}</span>
                         </n-form-item-row>
                         <Turnstile v-model:value="cfToken" />
                         <n-button type="primary" size="large" block strong @click="newEmail" :loading="loading"
