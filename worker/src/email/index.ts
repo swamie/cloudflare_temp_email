@@ -15,7 +15,9 @@ import { storeRawMail } from "./storage";
 
 
 async function email(message: ForwardableEmailMessage, env: Bindings, ctx: ExecutionContext) {
-    const toAddress = normalizeAddressDomain(message.to);
+    // Senders use the address as typed on their side (Blizzard sent to MSTATO@), but mailboxes are looked up by exact
+    // lowercase name, so an uppercase recipient was stored where no inbox could see it.
+    const toAddress = normalizeAddressDomain(message.to).toLowerCase();
     if (await isBlocked(message, env)) {
         message.setReject("Reject from address");
         console.log(`Reject message from ${message.from} to ${toAddress}`);
