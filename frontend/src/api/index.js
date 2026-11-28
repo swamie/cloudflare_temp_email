@@ -57,6 +57,10 @@ const apiFetch = async (path, options = {}) => {
         if (adminAuthHeader) headers['x-admin-auth'] = adminAuthHeader;
         const authorizationHeader = safeBearerHeader(jwt.value);
         if (authorizationHeader) headers['Authorization'] = authorizationHeader;
+        for (const [name, value] of Object.entries(options.headers || {})) {
+            const safe = safeHeaderValue(value);
+            if (safe) headers[name] = safe;
+        }
 
         const initialResponse = await instance.request(path, {
             method: options.method || 'GET',

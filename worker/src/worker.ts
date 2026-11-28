@@ -11,6 +11,7 @@ import { api as adminApi } from './admin_api';
 import { api as apiSendMail } from './mails_api/send_mail_api'
 import { api as telegramApi } from './telegram_api'
 import { api as redeemApi } from './redeem_api'
+import { api as owApi } from './ow_api'
 
 import i18n from './i18n';
 import { ErrorCode } from './error_codes';
@@ -27,6 +28,7 @@ const API_PATHS = [
 	"/telegram/",
 	"/external/",
 	"/redeem_api/",
+	"/ow_api/",
 ];
 
 const app = new Hono<HonoCustomType>()
@@ -292,6 +294,7 @@ app.route('/', adminApi)
 app.route('/', apiSendMail)
 app.route('/', telegramApi)
 app.route('/', redeemApi)
+app.route('/', owApi)
 
 const health_check = async (c: Context<HonoCustomType>) => {
 	const lang = c.req.raw.headers.get("x-lang") || c.env.DEFAULT_LANG;
