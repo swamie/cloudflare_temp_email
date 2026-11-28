@@ -10,7 +10,7 @@
 
 ### Features
 
-- feat: |Overwatch| `/overwatch` page behind the new `OW_PASSWORD` secret: a list of Battle.net accounts with OverFast ranks (Tank, DPS, Support, 6v6), copy buttons for the hidden email and password (stored AES-GCM encrypted), and a Get login code button that reads only the "Battle.net Account Verification" email from the last 10 minutes; codes pause for an hour after any email about an account change
+- feat: |Overwatch| `/overwatch` page behind the new `OW_PASSWORD` secret: a list of Battle.net accounts with OverFast ranks (Tank, DPS, Support, 6v6), copy buttons for the hidden email and password (stored AES-GCM encrypted), and a Get login code button that shows the newest Blizzard security code under 10 minutes old, in any language; codes pause for an hour after any other kind of Blizzard account email
 - feat: |Address| Permanent addresses: a Permanent switch in admin Mailboxes and a "Permanent email?" switch when an admin creates an address. Permanent addresses and their emails are skipped by cleanup and cannot be deleted or cleared until Permanent is turned off. **Upgrade note**: run the admin database migration after deploying (DB version v0.0.10)
 - feat: |User| Search bound mailboxes by email address in address management with accurate pagination (issue #1156)
 - feat: |AI Extract| Add `AI_EXTRACT_MODE` to explicitly choose local rules only (`local`) or prefer Workers AI (`ai`); defaults to local rules when unset so mail content is never sent to AI. **Upgrade note**: deployments that relied on the Workers AI binding to enable AI extraction automatically must set `AI_EXTRACT_MODE = "ai"`

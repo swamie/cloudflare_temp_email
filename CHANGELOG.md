@@ -10,7 +10,7 @@
 
 ### Features
 
-- feat: |Overwatch| 新增 `/overwatch` 页面 (需配置 `OW_PASSWORD`): Battle.net 账号列表, 显示 OverFast 段位 (坦克/输出/支援/6v6), 隐藏的邮箱和密码可一键复制 (密码以 AES-GCM 加密存储), “获取登录验证码”只读取近 10 分钟内的 “Battle.net Account Verification” 邮件; 收到账号变更相关邮件后一小时内暂停提供验证码
+- feat: |Overwatch| 新增 `/overwatch` 页面 (需配置 `OW_PASSWORD`): Battle.net 账号列表, 显示 OverFast 段位 (坦克/输出/支援/6v6), 隐藏的邮箱和密码可一键复制 (密码以 AES-GCM 加密存储), “获取登录验证码”显示 10 分钟内最新的 Blizzard 安全验证码 (任意语言); 收到其他类型的 Blizzard 账号邮件后一小时内暂停提供验证码
 - feat: |邮箱地址| 永久邮箱: 管理后台邮箱列表新增“永久”开关, 管理员创建邮箱时可打开“永久邮箱?”开关。永久邮箱及其邮件不会被自动清理, 关闭永久前无法删除或清空。**升级注意**: 部署后需在管理后台执行数据库迁移 (DB 版本 v0.0.10)
 - feat: |用户系统| 邮箱地址管理支持按地址关键字搜索已绑定邮箱，并保持分页结果准确（issue #1156）
 - feat: |AI 识别| 新增 `AI_EXTRACT_MODE`，可显式选择仅用本地规则（`local`）或优先用 Workers AI（`ai`）识别邮件；不填默认使用本地规则，邮件内容不会发送给 AI。**升级注意**：原先依赖 Workers AI 绑定自动启用 AI 识别的部署需设置 `AI_EXTRACT_MODE = "ai"`

@@ -1,39 +1,62 @@
-// Which Blizzard emails the Overwatch page may take a code from. No imports, so blizzard.check.ts runs it in node.
+// Which Blizzard emails the Overwatch page may take a login code from. No imports, so blizzard.check.mjs runs it in node.
 //
-// Seen from noreply@battle.net (Nov 2026):
-//   "Battle.net Account Verification"   "Here's your security code: ABC123 ... verify your access to your account"
-//   "Help us keep your Battle.net Account safe with a security check"   (login alert, no code)
-//   "Battle.net Account Email Verification - Action Required"           (link, sent when the email is set)
-//   "Battle.net Account - Password Change Notice" / "- Account Change Notice"
-// Blizzard sends the same "Account Verification" code for logging in and for some account changes, and the email does
-// not say which. So: only that one email type gives a code, and any mail that names a change pauses codes (see index.ts).
+// Blizzard writes each email in the account's language (English and Spanish seen), so nothing here depends on wording.
+// What 13 real noreply@battle.net emails (Nov 2026) show:
+//   - The security-code email puts the code in one <em> styled color #3ed500. No other email has that colour.
+//   - A new-device login sends an alert first ("...safe with a security check"), then the code within a minute.
+//   - Everything else (email verification, password / account change notices) has no code.
+// Blizzard uses the same code email for logging in and for some account changes, and it does not say which.
+// So: the newest code is shown only while no other kind of Blizzard email (a change) came in the last hour.
 
-export type BlizzardKind = 'code' | 'change' | 'other';
+export type BlizzardMail = { at: number, subject: string, code: string | null };
+export type CodeDecision =
+    | { status: 'ok', code: string, received_at: number }
+    | { status: 'paused', changed_at: number, until: number, subject: string }
+    | { status: 'none' };
 
-const CODE_SUBJECT = 'battle.net account verification';
-const CHANGE_WORDS = /change|password|reset|verification - action|e-?mail|authenticator|phone|sms|merge|recover|remove|unlink|attach|disable/;
+export const CODE_MAX_AGE_MS = 10 * 60_000;   // "The code will expire in 10 minutes"
+export const CHANGE_PAUSE_MS = 60 * 60_000;   // no codes for an hour after a change email
+const ALERT_BEFORE_CODE_MS = 2 * 60_000;      // a login alert is followed by its code within this
+const LOGIN_ALERT_SUBJECT = /safe with a security check/i;
 
-export const isBlizzardSender = (source: string): boolean =>
-    /@([a-z0-9-]+\.)*(battle\.net|blizzard\.com)$/.test((source || '').trim().toLowerCase());
+// Only Blizzard's account mailer; newsletters from other Blizzard addresses are ignored.
+export const isBlizzardSender = (source: string): boolean => (source || '').trim().toLowerCase() === 'noreply@battle.net';
 
-// Subject header of a raw RFC 822 message (folded lines joined). Blizzard subjects are plain ASCII.
+// RFC 2047 encoded words (=?UTF-8?Q?...?= and =?UTF-8?B?...?=), as Blizzard uses for non-English subjects.
+const decodeWords = (s: string): string => s.replace(/\?=\s+=\?/g, '?==?').replace(
+    /=\?([^?]+)\?([QqBb])\?([^?]*)\?=/g, (_, charset: string, enc: string, text: string) => {
+        const bytes = enc.toUpperCase() === 'B'
+            ? Uint8Array.from(atob(text), ch => ch.charCodeAt(0))
+            : Uint8Array.from(text.replace(/_/g, ' ').replace(/=([0-9A-Fa-f]{2})|[\s\S]/g,
+                (m, hex) => String.fromCharCode(hex ? parseInt(hex, 16) : m.charCodeAt(0))), ch => ch.charCodeAt(0));
+        try { return new TextDecoder(charset).decode(bytes); } catch { return text; }
+    });
+
+// Subject header of a raw RFC 822 message: folded lines joined, encoded words decoded.
 export const subjectOf = (raw: string): string => {
     const head = raw.split(/\r?\n\r?\n/, 1)[0];
     const m = /^subject:[ \t]*(.*(?:\r?\n[ \t].*)*)/im.exec(head);
-    return m ? m[1].replace(/\r?\n[ \t]+/g, ' ').trim() : '';
+    return m ? decodeWords(m[1].replace(/\r?\n[ \t]+/g, ' ').trim()) : '';
 };
 
-export const kindOf = (subject: string): BlizzardKind => {
-    const s = subject.trim().toLowerCase();
-    if (s === CODE_SUBJECT) return 'code';
-    return CHANGE_WORDS.test(s) ? 'change' : 'other';
+// The code in the green <em>, read from the quoted-printable source (soft breaks and =3D undone). Null if none.
+export const codeOf = (raw: string): string | null => {
+    const html = raw.replace(/=\r?\n/g, '').replace(/=3D/gi, '=');
+    const m = /<em\b[^>]*#3ed500[^>]*>\s*([A-Z0-9]{5,8})\s*<\/em>/i.exec(html);
+    return m && /^[A-Z0-9]+$/.test(m[1]) ? m[1] : null;
 };
 
-// The code from a parsed "Account Verification" email. Unknown wording returns null: better no code than a wrong one.
-export const codeFromBody = (text: string, html: string): string | null => {
-    const plain = (text && text.trim() ? text : html.replace(/<[^>]+>/g, ' '))
-        .replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ');
-    if (!/verify your access to your account/i.test(plain)) return null;
-    const m = /[Ss]ecurity code:?\s*([A-Z0-9]{5,8})(?![A-Za-z0-9])/.exec(plain);
-    return m ? m[1] : null;
+// mails: this account's Blizzard emails from the last CHANGE_PAUSE_MS, any order.
+export const decide = (mails: BlizzardMail[], now: number): CodeDecision => {
+    const sorted = [...mails].sort((a, b) => a.at - b.at);
+    const codes = sorted.filter(m => m.code);
+    const isLoginAlert = (m: BlizzardMail) => LOGIN_ALERT_SUBJECT.test(m.subject)
+        || codes.some(c => c.at >= m.at && c.at - m.at <= ALERT_BEFORE_CODE_MS);
+    const change = sorted.filter(m => !m.code && !isLoginAlert(m)).pop();
+    if (change && now - change.at < CHANGE_PAUSE_MS) {
+        return { status: 'paused', changed_at: change.at, until: change.at + CHANGE_PAUSE_MS, subject: change.subject };
+    }
+    const latest = codes.pop();
+    if (latest && now - latest.at <= CODE_MAX_AGE_MS) return { status: 'ok', code: latest.code!, received_at: latest.at };
+    return { status: 'none' };
 };

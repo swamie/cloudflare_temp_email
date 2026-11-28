@@ -237,12 +237,9 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
                         <p v-else-if="codes[a.id]?.status === 'none'" class="ow-muted">
                             No login code in the last 10 minutes. Log in on Battle.net, then try again.</p>
                         <n-alert v-else-if="codes[a.id]?.status === 'paused'" type="warning" :show-icon="false">
-                            Blizzard emailed about a change to this account at {{ time(codes[a.id].changed_at) }}.
-                            Codes are paused until {{ time(codes[a.id].until) }}.
+                            Blizzard sent "{{ codes[a.id].subject }}" at {{ time(codes[a.id].changed_at) }}, which
+                            can mean the account was changed. Codes are paused until {{ time(codes[a.id].until) }}.
                         </n-alert>
-                        <p v-else-if="codes[a.id]?.status === 'unreadable'" class="ow-muted">
-                            A Blizzard email came in at {{ time(codes[a.id].received_at) }} but the code could not
-                            be read. Open it in the inbox.</p>
                         <p v-else-if="codes[a.id]?.status === 'error'" class="ow-error">{{ codes[a.id].text }}</p>
                         <n-button v-if="codes[a.id]?.status !== 'waiting'" block @click="getCode(a)">
                             Get login code</n-button>
