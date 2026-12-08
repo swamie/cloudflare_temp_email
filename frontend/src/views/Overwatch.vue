@@ -27,20 +27,22 @@ const filter = ref('all')
 // 6v6 ("open") is left out: it is always unranked.
 const ROLES = [['tank', 'Tank', ShieldOutlined], ['damage', 'DPS', GpsFixedOutlined], ['support', 'Support', LocalHospitalOutlined]]
 // OverFast division names, lowest first. It calls Champion "ultimate".
-const TIERS = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'master', 'grandmaster', 'ultimate']
+const TIERS = ['bronze', 'silver', 'gold', 'platinum', 'emerald', 'diamond', 'master', 'grandmaster', 'ultimate']
 const TIER = {
     bronze: { name: 'Bronze', short: 'Bro', color: '#b87333' },
     silver: { name: 'Silver', short: 'Sil', color: '#9ca3af' },
     gold: { name: 'Gold', short: 'Gold', color: '#f0a92e' },
     platinum: { name: 'Platinum', short: 'Plat', color: '#6fd3c7' },
+    emerald: { name: 'Emerald', short: 'Em', color: '#22b55a' },
     diamond: { name: 'Diamond', short: 'Dia', color: '#4b8ef0' },
     master: { name: 'Master', short: 'Mas', color: '#a66cf0' },
     grandmaster: { name: 'Grandmaster', short: 'GM', color: '#e5533d' },
     ultimate: { name: 'Champion', short: 'Champ', color: '#ec4fa6' },
 }
-const tierOf = (name) => TIER[name.toLowerCase() === 'champion' ? 'ultimate' : name.toLowerCase()]
-// Division 1 is the top of a tier, so Diamond 1 > Diamond 5 > Platinum 1.
-const score = (r) => r ? TIERS.indexOf(r.division) * 5 + (6 - r.tier) : 0
+const tierOf = (name) => TIER[name.toLowerCase() === 'champion' ? 'ultimate' : name.toLowerCase()] || { color: 'var(--km-faint)' }
+// Division 1 is the top of a tier, so Diamond 1 > Diamond 5 > Emerald 1. Unknown tiers sort just above unranked.
+const score = (r) => r ? Math.max(TIERS.indexOf(r.division), 0) * 5 + (6 - r.tier) : 0
+const tierInfo = (r) => TIER[r.division] || { name: r.division, short: r.division, color: 'var(--km-faint)' }
 const bestOf = (a) => a.rank && !a.rank.error ? Math.max(...ROLES.map(([k]) => score(a.rank[k]))) : 0
 
 const notFound = (a) => a.rank?.error === 'Profile not found'
@@ -209,7 +211,7 @@ const cancelCode = (a) => {
 }
 
 // --- Predicted ranks: typed by hand per role, saved on the server (worker/src/ow_api/predicted.ts checks them too).
-const RANK_RE = /^\s*(bronze|silver|gold|platinum|diamond|master|grandmaster|champion)\s*([1-5])\s*$/i
+const RANK_RE = /^\s*(bronze|silver|gold|platinum|emerald|diamond|master|grandmaster|champion|ultimate)\s*([1-5])\s*$/i
 const predicting = ref(null)   // { a, role, label, rank, games, error, saving }
 const openPredict = (a, role, label) => {
     const p = a.predicted?.[role]
@@ -273,8 +275,8 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
                 <div class="ow-stat">
                     <span class="ow-stat-label">Highest rank</span>
                     <strong v-if="top" class="ow-stat-rank">
-                        <span class="ow-dot" :style="{ background: TIER[top.r.division].color }" />
-                        {{ TIER[top.r.division].name }} {{ top.r.tier }}
+                        <span class="ow-dot" :style="{ background: tierInfo(top.r).color }" />
+                        {{ tierInfo(top.r).name }} {{ top.r.tier }}
                         <span class="ow-stat-sub">{{ top.a.battletag.split('#')[0] }}</span>
                     </strong>
                     <strong v-else class="ow-muted">—</strong>
@@ -335,9 +337,9 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
                             <div v-for="[key, label] in ROLES" :key="key" class="ow-cell">
                                 <span class="ow-cell-role">{{ label }}</span>
                                 <span v-if="a.rank && !a.rank.error && a.rank[key]" class="ow-rank"
-                                    :title="`${TIER[a.rank[key].division].name} ${a.rank[key].tier}`">
-                                    <span class="ow-dot" :style="{ background: TIER[a.rank[key].division].color }" />
-                                    {{ TIER[a.rank[key].division].short }} {{ a.rank[key].tier }}
+                                    :title="`${tierInfo(a.rank[key]).name} ${a.rank[key].tier}`">
+                                    <span class="ow-dot" :style="{ background: tierInfo(a.rank[key]).color }" />
+                                    {{ tierInfo(a.rank[key]).short }} {{ a.rank[key].tier }}
                                 </span>
                                 <span v-else class="ow-rank ow-muted">—</span>
                                 <button v-if="a.predicted?.[key]" type="button" class="ow-pred"

@@ -7,7 +7,10 @@ assert.equal(parseRank('  GRANDMASTER 1 '), 'Grandmaster 1');
 assert.equal(parseRank('champion5'), 'Champion 5');
 assert.equal(parseRank('gold 6'), null);
 assert.equal(parseRank('gold 0'), null);
-assert.equal(parseRank('emerald 2'), null, 'not an Overwatch tier');
+assert.equal(parseRank('emerald 2'), 'Emerald 2');
+assert.equal(parseRank('Emerald5'), 'Emerald 5');
+assert.equal(parseRank('ultimate 3'), 'Champion 3', 'OverFast name for Champion');
+assert.equal(parseRank('emerald 6'), null);
 assert.equal(parseRank('gold'), null);
 assert.equal(parseRank('plat 3'), null);
 

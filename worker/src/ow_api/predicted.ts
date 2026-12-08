@@ -1,14 +1,16 @@
 // "Predicted" ranks: the owner's own guess per role while placements are running. Typed by hand, stored on the
 // row as JSON ({"tank":{"rank":"Platinum 4","games":3}}), never touched by the rank refresh.
-// Overwatch has no Emerald tier (OverFast calls Champion "ultimate"), so it is not accepted.
+// OverFast calls Champion "ultimate"; both words are accepted and saved as Champion.
 export const PREDICT_ROLES = ['tank', 'damage', 'support'] as const;
-const TIERS = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'master', 'grandmaster', 'champion'];
+const TIERS = ['bronze', 'silver', 'gold', 'platinum', 'emerald', 'diamond', 'master', 'grandmaster', 'champion'];
 
 // "platinum 4" -> "Platinum 4"; null when it is not a tier plus division 1-5.
 export const parseRank = (text: string): string | null => {
     const m = /^\s*([a-z]+)\s*([1-5])\s*$/i.exec(text);
-    if (!m || !TIERS.includes(m[1].toLowerCase())) return null;
-    return m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() + ' ' + m[2];
+    if (!m) return null;
+    const tier = m[1].toLowerCase() === 'ultimate' ? 'champion' : m[1].toLowerCase();
+    if (!TIERS.includes(tier)) return null;
+    return tier[0].toUpperCase() + tier.slice(1) + ' ' + m[2];
 };
 
 // Request body -> what to store for one role, or an error message. `clear` (or an empty rank) removes the role.
