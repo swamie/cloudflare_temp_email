@@ -7,6 +7,7 @@ import { resolveRawEmail } from '../gzip';
 import { RawMailRow } from '../models';
 import { getDomains } from '../utils';
 import { BlizzardMail, CHANGE_PAUSE_MS, codeOf, decide, isBlizzardSender, subjectOf } from './blizzard';
+import { parsePrediction } from './predicted';
 
 export const api = new Hono<HonoCustomType>();
 type Ctx = Context<HonoCustomType>;
@@ -23,7 +24,7 @@ const utcMs = (sqlite: string) => Date.parse(sqlite.replace(' ', 'T') + 'Z');
 let tableReady = false;
 const ensureTable = async (db: D1Database) => {
     if (tableReady) return;
-    // Created on first use so the page needs no DB migration.
+    // Created on first use. Older tables get the predicted column from db/2026-12-09-ow-predicted.sql.
     await db.prepare(`CREATE TABLE IF NOT EXISTS ow_accounts (
         id INTEGER PRIMARY KEY,
         battletag TEXT NOT NULL,
@@ -31,6 +32,7 @@ const ensureTable = async (db: D1Database) => {
         password_enc TEXT NOT NULL,
         rank_json TEXT,
         rank_at DATETIME,
+        predicted TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`).run();
     tableReady = true;
 };
@@ -81,6 +83,7 @@ const publicRow = (r: Record<string, string>) => ({
     email_masked: '***@' + r.email.split('@')[1],
     rank: r.rank_json ? JSON.parse(r.rank_json) : null,
     rank_at: r.rank_at,
+    predicted: r.predicted ? JSON.parse(r.predicted) : {},
 });
 
 api.get('/ow_api/accounts', async (c) => {
@@ -114,6 +117,21 @@ api.post('/ow_api/accounts', async (c) => {
 api.post('/ow_api/accounts/:id/delete', async (c) => {
     await c.env.DB.prepare(`DELETE FROM ow_accounts WHERE id = ?`).bind(Number(c.req.param('id'))).run();
     return c.json({ ok: true });
+});
+
+// Set or clear one role's predicted rank (body: role, rank, games, or clear). Only this route writes `predicted`;
+// json_set/json_remove change one role in place, so two saves at once can't undo each other.
+api.post('/ow_api/accounts/:id/predicted', async (c) => {
+    const parsed = parsePrediction(await c.req.json());
+    if ('error' in parsed) return c.json({ message: parsed.error }, 400);
+    const path = `$.${parsed.role}`;
+    const sql = parsed.value
+        ? `UPDATE ow_accounts SET predicted = json_set(COALESCE(predicted, '{}'), ?, json(?)) WHERE id = ? RETURNING predicted`
+        : `UPDATE ow_accounts SET predicted = json_remove(COALESCE(predicted, '{}'), ?) WHERE id = ? RETURNING predicted`;
+    const args = parsed.value ? [path, JSON.stringify(parsed.value)] : [path];
+    const row = await c.env.DB.prepare(sql).bind(...args, Number(c.req.param('id'))).first<{ predicted: string }>();
+    if (!row) return c.json({ message: 'Account not found' }, 404);
+    return c.json({ predicted: JSON.parse(row.predicted) });
 });
 
 // Full email or password, only when a copy button is pressed (the list never carries them).

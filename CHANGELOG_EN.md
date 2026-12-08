@@ -10,6 +10,8 @@
 
 ### Features
 
+- feat: |Overwatch| the accounts page is now a compact list sorted by best rank, with a summary strip, BattleTag search, All/Ranked/Unranked/Not found filters, colored rank dots and icon buttons; Remove moved into a ⋯ menu with a confirmation
+- feat: |Overwatch| a Predicted rank per role (rank plus placement games), saved on the server via `POST /ow_api/accounts/:id/predicted` and never touched by Update ranks. **Upgrade note**: run `db/2026-12-09-ow-predicted.sql` on the D1 database before deploying
 - feat: |Overwatch| `/overwatch` page behind the new `OW_PASSWORD` secret: a list of Battle.net accounts with OverFast ranks (Tank, DPS, Support, 6v6), copy buttons for the hidden email and password (stored AES-GCM encrypted), and a Get login code button that shows the newest Blizzard security code under 10 minutes old, in any language; codes pause for an hour after any other kind of Blizzard account email
 - fix: |Overwatch| a new-device login alert that arrives just after its code no longer pauses codes as if the account had changed
 - feat: |Overwatch| `/overwatch` asks only for its own `OW_PASSWORD`, not the site access password

@@ -10,6 +10,8 @@
 
 ### Features
 
+- feat: |Overwatch| 账号页改为紧凑列表, 按最高段位排序, 顶部有统计栏、BattleTag 搜索和 全部/已定级/未定级/未找到 筛选, 段位以彩色圆点显示, 操作改为图标按钮; “移除”移到 ⋯ 菜单并需确认
+- feat: |Overwatch| 每个职责可填写“预测段位” (段位 + 已打定级赛场数), 通过 `POST /ow_api/accounts/:id/predicted` 保存在服务器, “更新段位”不会覆盖。**升级注意**: 部署前需对 D1 数据库执行 `db/2026-12-09-ow-predicted.sql`
 - feat: |Overwatch| 新增 `/overwatch` 页面 (需配置 `OW_PASSWORD`): Battle.net 账号列表, 显示 OverFast 段位 (坦克/输出/支援/6v6), 隐藏的邮箱和密码可一键复制 (密码以 AES-GCM 加密存储), “获取登录验证码”显示 10 分钟内最新的 Blizzard 安全验证码 (任意语言); 收到其他类型的 Blizzard 账号邮件后一小时内暂停提供验证码
 - fix: |Overwatch| 新设备登录时 Blizzard 可能先发验证码、再发登录提醒, 该提醒不再被当作账号变更而暂停验证码
 - feat: |Overwatch| `/overwatch` 只需要 `OW_PASSWORD`, 不再要求站点访问密码
