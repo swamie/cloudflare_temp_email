@@ -169,7 +169,10 @@ api.post('/ow_api/accounts/:id/rank', async (c) => {
     if (row.rank_json && row.rank_at && Date.now() - utcMs(row.rank_at) < RANK_TTL_MIN * 60_000) {
         return c.json({ account: publicRow(row) });
     }
-    const res = await fetch(`https://overfast-api.tekrop.fr/players/${encodeURIComponent(row.battletag.replace('#', '-'))}/summary`);
+    // A stuck rank API must not keep "Update ranks" spinning forever.
+    const res = await fetch(`https://overfast-api.tekrop.fr/players/${encodeURIComponent(row.battletag.replace('#', '-'))}/summary`,
+        { signal: AbortSignal.timeout(15_000) }).catch(() => null);
+    if (!res) return c.json({ message: 'Rank API did not answer. Try again in a minute.' }, 504);
     let rank: Record<string, unknown>;
     if (res.status === 404) rank = { error: 'Profile not found' };
     else if (res.status === 429) return c.json({ message: 'Rank API is busy. Try again in a minute.' }, 429);

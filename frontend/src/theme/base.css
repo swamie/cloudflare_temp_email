@@ -107,9 +107,11 @@ h1, h2, h3, h4,
   }
 }
 
+/* Loading spinners keep their normal speed: shrunk to 0.01ms, an endless spin turns into a blur. */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *:not(.n-base-loading, .n-base-loading *) {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
