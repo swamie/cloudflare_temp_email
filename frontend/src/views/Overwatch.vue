@@ -1,3 +1,12 @@
+<script>
+// Copied emails, passwords and codes leave the clipboard after 2 minutes. A browser only lets a focused tab write
+// the clipboard, so if this tab is in the background by then, it is cleared as soon as you come back to it.
+let clearTimer = null
+let clearPending = false
+const wipeClipboard = () => navigator.clipboard.writeText('').then(() => { clearPending = false }, () => { clearPending = true })
+if (typeof window !== 'undefined') window.addEventListener('focus', () => { if (clearPending) wipeClipboard() })
+</script>
+
 <script setup>
 // Overwatch accounts (kimolo addition, English only): ranks, predicted ranks, copy email/password, one-click
 // Battle.net login codes. Worker side: worker/src/ow_api. Only the page password is needed (the site password is
@@ -22,6 +31,21 @@ const form = ref({ battletag: '', email: '', password: '' })
 const codes = ref({})   // account id -> code state
 const timers = {}
 const search = ref('')
+// Hero portraits and the game's role icons, straight from OverFast (public, cached for a day). If it is down, the
+// page falls back to letters and plain icons.
+const heroes = ref([])
+const roleIcons = ref({})
+const loadGameArt = async () => {
+    if (heroes.value.length) return
+    try {
+        const [h, r] = await Promise.all(['heroes', 'roles'].map(p =>
+            fetch(`https://overfast-api.tekrop.fr/${p}`).then(res => res.ok ? res.json() : [])))
+        heroes.value = h.filter(x => x.portrait)
+        roleIcons.value = Object.fromEntries(r.map(x => [x.key, x.icon]))
+    } catch { /* fallbacks stay */ }
+}
+// A random hero per account that stays the same between visits.
+const portrait = (a) => heroes.value.length ? heroes.value[(a.id * 2654435761) % heroes.value.length].portrait : null
 const filter = ref('all')
 
 // 6v6 ("open") is left out: it is always unranked.
@@ -97,6 +121,7 @@ const load = async () => {
     try {
         accounts.value = (await call('/accounts')).accounts
         unlocked.value = true
+        loadGameArt()
     } catch (e) {
         if (String(e.message).includes('[401]')) lock()
         message.error(e.message)
@@ -161,7 +186,10 @@ const removeAccount = async () => {
 const copy = async (text, what) => {
     try {
         await navigator.clipboard.writeText(text)
-        message.success(`${what} copied`)
+        clearTimeout(clearTimer)
+        clearPending = false
+        clearTimer = setTimeout(wipeClipboard, 120_000)
+        message.success(`${what} copied for 2 min`)
     } catch {
         message.error('Copy failed: the browser blocked the clipboard')
     }
@@ -275,7 +303,8 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
                 <div class="ow-stat">
                     <span class="ow-stat-label">Highest rank</span>
                     <strong v-if="top" class="ow-stat-rank">
-                        <span class="ow-dot" :style="{ background: tierInfo(top.r).color }" />
+                        <img v-if="top.r.rank_icon" class="ow-rank-icon" :src="top.r.rank_icon" alt="" />
+                        <span v-else class="ow-dot" :style="{ background: tierInfo(top.r).color }" />
                         {{ tierInfo(top.r).name }} {{ top.r.tier }}
                         <span class="ow-stat-sub">{{ top.a.battletag.split('#')[0] }}</span>
                     </strong>
@@ -314,7 +343,8 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
                 <div class="ow-row ow-head-row">
                     <span>Account</span>
                     <span v-for="[key, label, icon] in ROLES" :key="key" class="ow-role-head">
-                        <n-icon :component="icon" :size="16" />{{ label }}
+                        <span v-if="roleIcons[key]" class="ow-role-icon" :style="{ '--icon': `url(${roleIcons[key]})` }" />
+                        <n-icon v-else :component="icon" :size="16" />{{ label }}
                     </span>
                     <span />
                 </div>
@@ -322,7 +352,8 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
                 <template v-for="a in shown" :key="a.id">
                     <div class="ow-row" :class="{ 'ow-row-dim': !isRanked(a) && !loadingRanks(a) }">
                         <div class="ow-name">
-                            <span class="ow-avatar">{{ a.battletag[0].toUpperCase() }}</span>
+                            <img v-if="portrait(a)" class="ow-avatar" :src="portrait(a)" alt="" loading="lazy" />
+                            <span v-else class="ow-avatar">{{ a.battletag[0].toUpperCase() }}</span>
                             <div class="ow-name-text">
                                 <span class="ow-tag-line">{{ a.battletag.split('#')[0] }}<span class="ow-hash">#{{ a.battletag.split('#')[1] }}</span></span>
                                 <span v-if="notFound(a)" class="ow-badge">Profile private or not found</span>
@@ -338,7 +369,8 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
                                 <span class="ow-cell-role">{{ label }}</span>
                                 <span v-if="a.rank && !a.rank.error && a.rank[key]" class="ow-rank"
                                     :title="`${tierInfo(a.rank[key]).name} ${a.rank[key].tier}`">
-                                    <span class="ow-dot" :style="{ background: tierInfo(a.rank[key]).color }" />
+                                    <img v-if="a.rank[key].rank_icon" class="ow-rank-icon" :src="a.rank[key].rank_icon" alt="" />
+                                    <span v-else class="ow-dot" :style="{ background: tierInfo(a.rank[key]).color }" />
                                     {{ tierInfo(a.rank[key]).short }} {{ a.rank[key].tier }}
                                 </span>
                                 <span v-else class="ow-rank ow-muted">—</span>
@@ -357,25 +389,25 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
                         <div class="ow-row-actions">
                             <n-tooltip>
                                 <template #trigger>
-                                    <n-button quaternary circle size="small" aria-label="Copy email" @click="copySecret(a, 'email')">
-                                        <template #icon><n-icon :component="EmailOutlined" /></template></n-button>
+                                    <n-button secondary size="small" aria-label="Copy email" @click="copySecret(a, 'email')">
+                                        <template #icon><n-icon :component="EmailOutlined" /></template><span class="ow-btn-text">Email</span></n-button>
                                 </template>
-                                Copy email ({{ a.email_masked }})
+                                Copy email ({{ a.email_masked }}), clears in 2 min
                             </n-tooltip>
                             <n-tooltip>
                                 <template #trigger>
-                                    <n-button quaternary circle size="small" aria-label="Copy password" @click="copySecret(a, 'password')">
-                                        <template #icon><n-icon :component="KeyOutlined" /></template></n-button>
+                                    <n-button secondary size="small" aria-label="Copy password" @click="copySecret(a, 'password')">
+                                        <template #icon><n-icon :component="KeyOutlined" /></template><span class="ow-btn-text">Password</span></n-button>
                                 </template>
-                                Copy password
+                                Copy password, clears in 2 min
                             </n-tooltip>
                             <n-tooltip>
                                 <template #trigger>
-                                    <n-button quaternary circle size="small" aria-label="Get login code"
+                                    <n-button secondary size="small" aria-label="Get login code"
                                         :loading="codes[a.id]?.status === 'waiting'" @click="getCode(a)">
-                                        <template #icon><n-icon :component="PinOutlined" /></template></n-button>
+                                        <template #icon><n-icon :component="PinOutlined" /></template><span class="ow-btn-text">Code</span></n-button>
                                 </template>
-                                Get login code
+                                Get the Battle.net login code
                             </n-tooltip>
                             <n-dropdown trigger="click" :options="accountMenu" @select="removing = a">
                                 <n-button quaternary circle size="small" aria-label="More">
@@ -457,7 +489,7 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
 </template>
 
 <style scoped>
-.ow-page { max-width: 1100px; margin: 0 auto; padding: 16px; }
+.ow-page { max-width: 1240px; margin: 0 auto; padding: 16px; }
 .ow-lock { max-width: 380px; margin: 48px auto; }
 .ow-title { margin: 0 0 14px; font: 700 26px var(--km-font-display); }
 .ow-muted { color: var(--km-faint); }
@@ -486,18 +518,19 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
 
 /* the list */
 .ow-list { background: var(--km-surface); border: 1px solid var(--km-line-soft); border-radius: var(--km-radius-lg); overflow: hidden; }
-.ow-row { display: grid; grid-template-columns: minmax(190px, 1.3fr) repeat(3, minmax(130px, 1fr)) auto;
+.ow-row { display: grid; grid-template-columns: minmax(190px, 1.3fr) repeat(3, minmax(130px, 1fr)) 300px;
     align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--km-line-soft); }
 .ow-row:first-child { border-top: 0; }
 .ow-head-row { font-size: 12px; font-weight: 600; color: var(--km-muted); text-transform: uppercase; letter-spacing: 0.04em;
     padding-top: 8px; padding-bottom: 8px; background: var(--km-raised); }
-.ow-role-head { display: inline-flex; align-items: center; gap: 5px; }
+.ow-role-head { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.ow-role-icon { width: 16px; height: 16px; background: currentColor; mask: var(--icon) center / contain no-repeat; }
 .ow-row:not(.ow-head-row):hover { background: var(--km-accent-soft); }
 .ow-row-dim .ow-tag-line, .ow-row-dim .ow-avatar { opacity: 0.6; }
 
 .ow-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.ow-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
-    background: var(--km-accent-soft); color: var(--km-accent); font-weight: 700; }
+.ow-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--km-accent-soft); color: var(--km-accent); font-weight: 700; object-fit: cover; }
 .ow-name-text { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
 .ow-tag-line { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .ow-hash { color: var(--km-faint); font-weight: 400; }
@@ -505,7 +538,9 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
     border-radius: var(--km-radius-pill); padding: 0 8px; white-space: nowrap; }
 
 .ow-loading { grid-column: 2 / 5; display: flex; align-items: center; gap: 8px; color: var(--km-muted); font-size: 13px; }
-.ow-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.ow-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
+.ow-loading { justify-content: center; }
+.ow-rank-icon { flex: none; width: 22px; height: 22px; object-fit: contain; }
 .ow-cell-role { display: none; }
 .ow-rank { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ow-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
@@ -513,7 +548,7 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
 
 .ow-pred, .ow-pred-add { font: inherit; font-size: 11.5px; cursor: pointer; border-radius: var(--km-radius-sm);
     padding: 1px 6px; background: none; color: var(--km-muted); text-align: left; max-width: 100%; }
-.ow-pred { display: inline-block; font-style: italic; border: 1px dashed var(--km-line); line-height: 1.5; }
+.ow-pred { display: inline-block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: italic; border: 1px dashed var(--km-line); line-height: 1.5; }
 .ow-pred .ow-dot { display: inline-block; margin-right: 4px; vertical-align: 1px; }
 .ow-pred:hover { border-color: var(--km-accent); color: var(--km-text); }
 .ow-pred-add { border: 1px dashed transparent; color: var(--km-faint); opacity: 0; transition: opacity 0.15s; }
@@ -521,7 +556,7 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
 .ow-pred-add:hover { border-color: var(--km-line); color: var(--km-accent); }
 @media (hover: none) { .ow-pred-add { opacity: 1; } }
 
-.ow-row-actions { display: flex; gap: 2px; justify-content: flex-end; }
+.ow-row-actions { display: flex; gap: 6px; justify-content: flex-end; }
 
 .ow-code { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 14px 10px 56px;
     background: var(--km-raised); border-top: 1px dashed var(--km-line-soft); font-size: 13px; }
@@ -529,6 +564,12 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
 .ow-code-close { margin-left: auto; }
 
 .ow-modal-actions { display: flex; gap: 8px; align-items: center; }
+
+/* medium screens: icon-only action buttons */
+@media (max-width: 1160px) {
+    .ow-row { grid-template-columns: minmax(170px, 1.2fr) repeat(3, minmax(120px, 1fr)) 156px; }
+    .ow-btn-text { display: none; }
+}
 
 /* narrow screens: every account becomes a stacked card */
 @media (max-width: 760px) {
@@ -545,5 +586,7 @@ onBeforeUnmount(() => Object.keys(timers).forEach(stopWaiting))
     .ow-loading { order: 2; flex: 1 1 100%; }
     .ow-cell-role { display: block; font-size: 11px; text-transform: uppercase; color: var(--km-faint); letter-spacing: 0.04em; }
     .ow-code { padding-left: 14px; }
+    .ow-btn-text { display: none; }
+    .ow-row-actions { gap: 4px; }
 }
 </style>
