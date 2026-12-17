@@ -83,7 +83,7 @@ test.describe('User send mail page', () => {
         new URL(response.url()).pathname
           === `/user_api/address/${secondAddress.address_id}/settings`
       ));
-      await page.getByText('Send email', { exact: true }).click();
+      await page.locator('.n-tabs-tab').filter({ hasText: /^Compose$/ }).click();
       expect((await initialSettingsResponse).ok()).toBe(true);
       await expect(page.locator('.composer-title h2')).toHaveText('Compose email');
 
@@ -116,8 +116,10 @@ test.describe('User send mail page', () => {
       expect((await sendboxResponse).ok()).toBe(true);
 
       await expect(page.locator('.n-tabs-tab--active')).toHaveText('Sent');
-      await expect(page.locator('.n-thing-header__title').filter({ hasText: subject }))
-        .toHaveText(subject, { timeout: 15_000 });
+      const sentRow = page.getByTestId('sent-row').filter({ hasText: subject });
+      await expect(sentRow).toBeVisible({ timeout: 15_000 });
+      await expect(sentRow.locator('.km-srow__subject')).toHaveText(subject);
+      await expect(sentRow).toContainText(address.address);
     } finally {
       try {
         await Promise.allSettled(addresses.map((address) => deleteAddress(request, address.jwt)));

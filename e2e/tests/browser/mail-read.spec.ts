@@ -17,19 +17,22 @@ test('keeps refresh unread and supports automatic and manual state changes', asy
     const subject = `Unread browser mail ${Date.now()}`;
     await seedTestMail(request, mailbox.address, { subject });
 
-    await page.goto(`${FRONTEND_URL}/en/`);
-    await page.evaluate(() => localStorage.setItem('mailListView', 'true'));
+    const row = page.getByTestId('mail-row').filter({ hasText: subject });
+    const unreadRow = page.locator('[data-testid="mail-row"].km-row--unread').filter({ hasText: subject });
+    // Global loading bar (App.vue); read-state updates must not trigger it.
+    const loadingBar = page.locator('.km-loading');
+
     await page.goto(`${FRONTEND_URL}/en/?jwt=${jwt}`);
-    await expect(page.getByText(subject, { exact: true })).toBeVisible({ timeout: 10_000 });
+    await expect(row).toBeVisible({ timeout: 10_000 });
 
     await page.reload();
-    await expect(page.getByText(subject, { exact: true })).toBeVisible({ timeout: 10_000 });
+    await expect(row).toBeVisible({ timeout: 10_000 });
     const list = await request.get(`${WORKER_URL}/api/mails?limit=10&offset=0`, {
       headers: { Authorization: `Bearer ${jwt}` },
     });
     const mail = (await list.json()).results.find((item: any) => item.raw.includes(subject));
     expect(mail.is_unread).toBe(1);
-    await expect(page.locator('.mail-list-unread').filter({ hasText: subject })).toBeVisible();
+    await expect(unreadRow).toBeVisible();
 
     await page.route('**/api/mails/*/read', async route => {
       await new Promise(resolve => setTimeout(resolve, 300));
@@ -40,29 +43,35 @@ test('keeps refresh unread and supports automatic and manual state changes', asy
       && response.request().method() === 'PATCH'
       && response.request().postDataJSON().isUnread === isUnread
     );
-    const readResponse = waitForReadUpdate(false);
-    await page.getByText(subject, { exact: true }).click();
-    expect(await page.locator('.mail-list-unread').filter({ hasText: subject }).count()).toBe(0);
-    expect(await page.locator('.n-spin-content--spinning').count()).toBe(0);
-    await expect(page.getByRole('button', { name: 'Mark as unread' })).not.toHaveClass(/n-button--loading/);
-    expect((await readResponse).ok()).toBe(true);
-    await expect(page.getByRole('button', { name: 'Mark as unread' })).not.toHaveClass(/n-button--loading/);
 
+    // Opening the email marks it read right away (before the delayed response).
+    const toggleRead = page.getByTestId('mail-toggle-read');
+    const readResponse = waitForReadUpdate(false);
+    await row.click();
+    expect(await unreadRow.count()).toBe(0);
+    expect(await loadingBar.count()).toBe(0);
+    await expect(toggleRead).toHaveAttribute('aria-label', 'Mark as unread');
+    expect((await readResponse).ok()).toBe(true);
+    await expect(toggleRead).toHaveAttribute('aria-label', 'Mark as unread');
+
+    // "Mark as unread" from the open email goes back to the list with the row unread.
     const unreadResponse = waitForReadUpdate(true);
     await page.getByRole('button', { name: 'Mark as unread' }).click();
-    expect(await page.locator('.mail-list-unread').filter({ hasText: subject }).count()).toBe(1);
-    expect(await page.locator('.n-spin-content--spinning').count()).toBe(0);
-    await expect(page.getByRole('button', { name: 'Mark as read' })).toHaveClass(/n-button--loading/);
+    expect(await unreadRow.count()).toBe(1);
+    expect(await loadingBar.count()).toBe(0);
+    await expect(page.getByTestId('snackbar')).toContainText('Marked 1 as unread');
     expect((await unreadResponse).ok()).toBe(true);
-    await expect(page.getByRole('button', { name: 'Mark as read' })).not.toHaveClass(/n-button--loading/);
+    await expect(unreadRow).toBeVisible();
 
+    // Manual "Mark as read" from the row's hover actions.
     const manualReadResponse = waitForReadUpdate(false);
-    await page.getByRole('button', { name: 'Mark as read' }).click();
-    expect(await page.locator('.mail-list-unread').filter({ hasText: subject }).count()).toBe(0);
-    expect(await page.locator('.n-spin-content--spinning').count()).toBe(0);
-    await expect(page.getByRole('button', { name: 'Mark as unread' })).toHaveClass(/n-button--loading/);
+    await row.hover();
+    await row.getByRole('button', { name: 'Mark as read' }).click();
+    expect(await unreadRow.count()).toBe(0);
+    expect(await loadingBar.count()).toBe(0);
     expect((await manualReadResponse).ok()).toBe(true);
-    await expect(page.getByRole('button', { name: 'Mark as unread' })).not.toHaveClass(/n-button--loading/);
+    await row.hover();
+    await expect(row.getByRole('button', { name: 'Mark as unread' })).toBeVisible();
 
     const updatedList = await request.get(`${WORKER_URL}/api/mails?limit=10&offset=0`, {
       headers: { Authorization: `Bearer ${jwt}` },

@@ -39,102 +39,46 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.MailBox": {
-    "attachments": {
-      "en": "View attachments",
-      "zh": "查看附件"
-    },
-    "autoRefresh": {
-      "en": "Auto refresh",
-      "zh": "自动刷新"
-    },
-    "backToList": {
-      "en": "Back to list",
-      "zh": "返回列表"
-    },
-    "cancelMultiAction": {
-      "en": "Cancel multi-select",
-      "zh": "取消多选"
-    },
-    "delete": {
-      "en": "Delete",
-      "zh": "删除"
-    },
-    "deleteMailTip": {
-      "en": "Are you sure you want to delete this email?",
-      "zh": "确定要删除邮件吗?"
-    },
-    "downloadMail": {
-      "en": "Download email",
-      "zh": "下载邮件"
-    },
-    "emptyInbox": {
-      "en": "Your inbox is empty",
-      "zh": "收件箱为空"
-    },
-    "forwardMail": {
-      "en": "Forward",
-      "zh": "转发"
-    },
-    "keywordQueryTip": {
-      "en": "Filter current page",
-      "zh": "过滤当前页"
-    },
-    "multiAction": {
-      "en": "Multi-select",
-      "zh": "多选"
-    },
-    "nextMail": {
-      "en": "Next",
-      "zh": "下一封"
-    },
-    "pleaseSelectMail": {
-      "en": "Please select an email",
-      "zh": "请选择邮件"
-    },
-    "prevMail": {
-      "en": "Previous",
-      "zh": "上一封"
-    },
-    "query": {
-      "en": "Search",
-      "zh": "查询"
-    },
-    "refresh": {
-      "en": "Refresh",
-      "zh": "刷新"
-    },
-    "refreshAfter": {
-      "en": "Refresh in {msg} seconds",
-      "zh": "{msg}秒后刷新"
-    },
-    "reply": {
-      "en": "Reply",
-      "zh": "回复"
-    },
-    "saveToS3": {
-      "en": "Save to S3",
-      "zh": "保存到S3"
-    },
-    "selectAll": {
-      "en": "Select all on this page",
-      "zh": "全选本页"
-    },
-    "showHtmlMail": {
-      "en": "Show HTML email",
-      "zh": "显示HTML邮件"
-    },
-    "showTextMail": {
-      "en": "Show text email",
-      "zh": "显示纯文本邮件"
-    },
-    "success": {
-      "en": "Success",
-      "zh": "成功"
-    },
-    "unselectAll": {
-      "en": "Deselect all",
-      "zh": "取消全选"
-    }
+    "delete": { "en": "Delete", "zh": "删除" },
+    "emptyInbox": { "en": "Your inbox is empty", "zh": "收件箱是空的" },
+    "refresh": { "en": "Refresh", "zh": "刷新" },
+    "reply": { "en": "Reply", "zh": "回复" },
+    "selectAll": { "en": "Select all", "zh": "全选" },
+    "forward": { "en": "Forward", "zh": "转发" },
+    "deleting": { "en": "Deleting {done} of {total}…", "zh": "正在删除 {done}/{total}…" },
+    "deletedOne": { "en": "Email deleted", "zh": "邮件已删除" },
+    "deletedMany": { "en": "{n} emails deleted", "zh": "已删除 {n} 封邮件" },
+    "deleteOneTitle": { "en": "Delete this email?", "zh": "删除这封邮件？" },
+    "deleteManyTitle": { "en": "Delete {n} emails?", "zh": "删除 {n} 封邮件？" },
+    "deleteBody": { "en": "This can't be undone.", "zh": "此操作无法撤销。" },
+    "deleteForever": { "en": "Delete", "zh": "删除" },
+    "cancel": { "en": "Cancel", "zh": "取消" },
+    "markedRead": { "en": "Marked {n} as read", "zh": "已将 {n} 封标为已读" },
+    "markedUnread": { "en": "Marked {n} as unread", "zh": "已将 {n} 封标为未读" },
+    "markAllRead": { "en": "Mark all as read", "zh": "全部标为已读" },
+    "toolbar": { "en": "Mail actions", "zh": "邮件操作" },
+    "selectBy": { "en": "Select by", "zh": "按条件选择" },
+    "more": { "en": "More", "zh": "更多" },
+    "markRead": { "en": "Mark as read", "zh": "标为已读" },
+    "markUnread": { "en": "Mark as unread", "zh": "标为未读" },
+    "star": { "en": "Star", "zh": "加星标" },
+    "download": { "en": "Download", "zh": "下载" },
+    "selectedCount": { "en": "{n} selected", "zh": "已选择 {n} 封" },
+    "searchPage": { "en": "Search this page", "zh": "搜索当前页" },
+    "clearSearch": { "en": "Clear search", "zh": "清除搜索" },
+    "range": { "en": "{start}–{end} of {total}", "zh": "第 {start}–{end} 封，共 {total} 封" },
+    "newerPage": { "en": "Newer", "zh": "较新" },
+    "olderPage": { "en": "Older", "zh": "较旧" },
+    "list": { "en": "Emails", "zh": "邮件列表" },
+    "noMatches": { "en": "No emails on this page match your search.", "zh": "当前页没有匹配的邮件。" },
+    "noneSelected": { "en": "Select emails first", "zh": "请先选择邮件" },
+    "noOpenEmail": { "en": "Select an email to read", "zh": "选择一封邮件以阅读" },
+    "select_all": { "en": "All", "zh": "全部" },
+    "select_none": { "en": "None", "zh": "不选" },
+    "select_read": { "en": "Read", "zh": "已读" },
+    "select_unread": { "en": "Unread", "zh": "未读" },
+    "select_starred": { "en": "Starred", "zh": "已加星标" },
+    "select_unstarred": { "en": "Unstarred", "zh": "未加星标" }
   },
   "components.AiExtractInfo": {
     "authCode": {
@@ -170,68 +114,6 @@ export const MESSAGE_REGISTRY = {
       "zh": "订阅链接"
     }
   },
-  "components.MailContentRenderer": {
-    "attachments": {
-      "en": "View attachments",
-      "zh": "查看附件"
-    },
-    "delete": {
-      "en": "Delete",
-      "zh": "删除"
-    },
-    "deleteMailTip": {
-      "en": "Are you sure you want to delete this email?",
-      "zh": "确定要删除邮件吗?"
-    },
-    "downloadMail": {
-      "en": "Download email",
-      "zh": "下载邮件"
-    },
-    "forward": {
-      "en": "Forward",
-      "zh": "转发"
-    },
-    "fullscreen": {
-      "en": "Fullscreen",
-      "zh": "全屏"
-    },
-    "markAsRead": {
-      "en": "Mark as read",
-      "zh": "标为已读"
-    },
-    "markAsUnread": {
-      "en": "Mark as unread",
-      "zh": "标为未读"
-    },
-    "loadRemoteImages": {
-      "en": "Load images",
-      "zh": "加载图片"
-    },
-    "remoteImagesBlocked": {
-      "en": "{count} remote resources blocked to protect your privacy",
-      "zh": "已阻止 {count} 项外部资源以保护隐私"
-    },
-    "reply": {
-      "en": "Reply",
-      "zh": "回复"
-    },
-    "saveToS3": {
-      "en": "Save to S3",
-      "zh": "保存到S3"
-    },
-    "showHtmlMail": {
-      "en": "Show HTML email",
-      "zh": "显示HTML邮件"
-    },
-    "showTextMail": {
-      "en": "Show text email",
-      "zh": "显示纯文本邮件"
-    },
-    "size": {
-      "en": "Size",
-      "zh": "大小"
-    }
-  },
   "components.Turnstile": {
     "refresh": {
       "en": "Refresh",
@@ -239,72 +121,27 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "components.SendBox": {
-    "cancelMultiAction": {
-      "en": "Cancel multi-select",
-      "zh": "取消多选"
-    },
-    "delete": {
-      "en": "Delete",
-      "zh": "删除"
-    },
-    "deleteMailTip": {
-      "en": "Are you sure you want to delete this email?",
-      "zh": "确定要删除邮件吗?"
-    },
-    "emptySent": {
-      "en": "No sent emails",
-      "zh": "发件箱为空"
-    },
-    "multiAction": {
-      "en": "Multi-select",
-      "zh": "多选"
-    },
-    "pleaseSelectMail": {
-      "en": "Select an email to view.",
-      "zh": "请选择一封邮件查看。"
-    },
-    "refresh": {
-      "en": "Refresh",
-      "zh": "刷新"
-    },
-    "selectAll": {
-      "en": "Select all on this page",
-      "zh": "全选本页"
-    },
-    "showCode": {
-      "en": "Toggle original source",
-      "zh": "切换查看元数据"
-    },
-    "success": {
-      "en": "Success",
-      "zh": "成功"
-    },
-    "unselectAll": {
-      "en": "Deselect all",
-      "zh": "取消全选"
-    }
-  },
-  "components.AddressSelect": {
-    "selectMailbox": {
-      "en": "Select mailbox",
-      "zh": "选择邮箱"
-    },
-    "copied": {
-      "en": "Copied",
-      "zh": "已复制"
-    },
-    "copy": {
-      "en": "Copy",
-      "zh": "复制"
-    },
-    "localAddresses": {
-      "en": "Local addresses",
-      "zh": "本地邮箱地址"
-    },
-    "linkedMailboxes": {
-      "en": "Linked mailboxes",
-      "zh": "已绑定邮箱"
-    }
+    "delete": { "en": "Delete", "zh": "删除" },
+    "emptySent": { "en": "No sent emails yet", "zh": "还没有已发送的邮件" },
+    "refresh": { "en": "Refresh", "zh": "刷新" },
+    "selectAll": { "en": "Select all", "zh": "全选" },
+    "deleteOneTitle": { "en": "Delete this email?", "zh": "删除这封邮件？" },
+    "deleteManyTitle": { "en": "Delete {n} emails?", "zh": "删除 {n} 封邮件？" },
+    "deleteBody": { "en": "This can't be undone.", "zh": "此操作无法撤销。" },
+    "deleteForever": { "en": "Delete", "zh": "删除" },
+    "cancel": { "en": "Cancel", "zh": "取消" },
+    "deletedOne": { "en": "Email deleted", "zh": "邮件已删除" },
+    "deletedMany": { "en": "{n} emails deleted", "zh": "已删除 {n} 封邮件" },
+    "range": { "en": "{start}–{end} of {total}", "zh": "第 {start}–{end} 封，共 {total} 封" },
+    "newerPage": { "en": "Newer", "zh": "较新" },
+    "olderPage": { "en": "Older", "zh": "较旧" },
+    "select": { "en": "Select", "zh": "选择" },
+    "toShort": { "en": "To: {address}", "zh": "收件人：{address}" },
+    "noSubject": { "en": "(no subject)", "zh": "（无主题）" },
+    "back": { "en": "Back to Sent", "zh": "返回已发送" },
+    "showOriginal": { "en": "Show original", "zh": "显示原始邮件" },
+    "from": { "en": "From", "zh": "发件人" },
+    "to": { "en": "To", "zh": "收件人" }
   },
   "components.AddressCredentialModal": {
     "addressCredential": {
@@ -427,60 +264,13 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Index": {
-    "about": {
-      "en": "About",
-      "zh": "关于"
-    },
-    "mailboxSettings": {
-      "en": "Mailbox settings",
-      "zh": "邮箱设置"
-    },
-    "appearance": {
-      "en": "Appearance",
-      "zh": "外观"
-    },
-    "auto_reply": {
-      "en": "Auto reply",
-      "zh": "自动回复"
-    },
-    "enterSimpleMode": {
-      "en": "Simple mode",
-      "zh": "极简模式"
-    },
-    "inbox": {
-      "en": "Inbox",
-      "zh": "收件箱"
-    },
-    "query": {
-      "en": "Search",
-      "zh": "查询"
-    },
-    "s3Attachment": {
-      "en": "S3 attachment",
-      "zh": "S3附件"
-    },
     "saveToS3Success": {
       "en": "Saved to S3",
       "zh": "保存到s3成功"
     },
-    "sendbox": {
-      "en": "Sent",
-      "zh": "发件箱"
-    },
-    "sendmail": {
-      "en": "Send email",
-      "zh": "发送邮件"
-    },
-    "webhookSettings": {
-      "en": "Webhook settings",
-      "zh": "Webhook 设置"
-    }
-  },
-  "views.Footer": {
-    "copyright": {
-      "en": "Copyright",
-      "zh": "版权所有"
-    }
+    "showingOne": { "en": "Showing email #{id} only", "zh": "仅显示邮件 #{id}" },
+    "showAll": { "en": "Show all mail", "zh": "显示全部邮件" },
+    "sendingOff": { "en": "Sending mail is turned off on this site.", "zh": "此站点未开启发送邮件。" }
   },
   "views.user.UserSettings": {
     "actions": {
@@ -540,52 +330,6 @@ export const MESSAGE_REGISTRY = {
       "zh": "更新时间"
     }
   },
-  "views.Header": {
-    "admin": {
-      "en": "Admin console",
-      "zh": "管理后台"
-    },
-    "accessHeader": {
-      "en": "Access password",
-      "zh": "访问密码"
-    },
-    "accessTip": {
-      "en": "Enter the correct access password",
-      "zh": "请输入站点访问密码"
-    },
-    "dark": {
-      "en": "Dark",
-      "zh": "深色"
-    },
-    "mailbox": {
-      "en": "Mailbox",
-      "zh": "邮箱"
-    },
-    "light": {
-      "en": "Light",
-      "zh": "浅色"
-    },
-    "menu": {
-      "en": "Menu",
-      "zh": "菜单"
-    },
-    "ok": {
-      "en": "Confirm",
-      "zh": "确定"
-    },
-    "status": {
-      "en": "Status",
-      "zh": "状态"
-    },
-    "title": {
-      "en": "Kimolo Mail",
-      "zh": "Cloudflare 临时邮件"
-    },
-    "userCenter": {
-      "en": "User center",
-      "zh": "用户中心"
-    }
-  },
   "views.user.BindAddress": {
     "logout": {
       "en": "Log out",
@@ -605,22 +349,13 @@ export const MESSAGE_REGISTRY = {
       "en": "Enter the admin password",
       "zh": "请输入管理员密码"
     },
-    "mailbox_management": {
-      "en": "Mailbox management",
-      "zh": "邮箱管理"
-    },
-    "mailbox_list": {
-      "en": "Mailboxes",
-      "zh": "邮箱列表"
-    },
+    "mailbox_management": { "en": "Addresses", "zh": "地址" },
+    "mailbox_list": { "en": "All addresses", "zh": "全部地址" },
     "mailbox_create": {
       "en": "Create address",
       "zh": "创建邮箱"
     },
-    "mailbox_settings": {
-      "en": "Global mailbox settings",
-      "zh": "全局邮箱设置"
-    },
+    "mailbox_settings": { "en": "Address settings", "zh": "地址设置" },
     "adminAccount": {
       "en": "Admin",
       "zh": "管理员"
@@ -629,10 +364,7 @@ export const MESSAGE_REGISTRY = {
       "en": "AI extract settings",
       "zh": "AI 提取设置"
     },
-    "appearance": {
-      "en": "Appearance",
-      "zh": "外观"
-    },
+    "appearance": { "en": "Display", "zh": "显示" },
     "confirm": {
       "en": "Confirm",
       "zh": "确认"
@@ -701,10 +433,7 @@ export const MESSAGE_REGISTRY = {
       "en": "Redemption codes",
       "zh": "兑换码"
     },
-    "roleAddressConfig": {
-      "en": "Role address config",
-      "zh": "角色地址配置"
-    },
+    "roleAddressConfig": { "en": "Address limits by role", "zh": "按角色限制地址" },
     "sendBox": {
       "en": "Sent",
       "zh": "发件箱"
@@ -725,22 +454,13 @@ export const MESSAGE_REGISTRY = {
       "en": "Telegram Bot",
       "zh": "电报机器人"
     },
-    "unknow": {
-      "en": "Emails with unknown recipient",
-      "zh": "无收件人邮件"
-    },
-    "user": {
-      "en": "User",
-      "zh": "用户"
-    },
+    "unknow": { "en": "Mail to unknown addresses", "zh": "发往未知地址的邮件" },
+    "user": { "en": "Users", "zh": "用户" },
     "userOauth2Settings": {
       "en": "OAuth2 settings",
       "zh": "Oauth2 设置"
     },
-    "user_management": {
-      "en": "User management",
-      "zh": "用户管理"
-    },
+    "user_management": { "en": "All users", "zh": "全部用户" },
     "user_settings": {
       "en": "User settings",
       "zh": "用户设置"
@@ -929,26 +649,11 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.User": {
-    "address_management": {
-      "en": "Mailbox management",
-      "zh": "邮箱管理"
-    },
-    "bind_address": {
-      "en": "Link address",
-      "zh": "绑定邮箱地址"
-    },
-    "send_mail": {
-      "en": "Send email",
-      "zh": "发送邮件"
-    },
-    "user_mail_box_tab": {
-      "en": "Inbox",
-      "zh": "收件箱"
-    },
-    "user_settings": {
-      "en": "User settings",
-      "zh": "用户设置"
-    }
+    "address_management": { "en": "Addresses", "zh": "地址" },
+    "bind_address": { "en": "Add an address", "zh": "添加地址" },
+    "send_mail": { "en": "Compose", "zh": "写邮件" },
+    "user_mail_box_tab": { "en": "Inbox", "zh": "收件箱" },
+    "user_settings": { "en": "Account settings", "zh": "账户设置" }
   },
   "views.user.UserSendBox": {
     "noAddress": {
@@ -1366,71 +1071,6 @@ export const MESSAGE_REGISTRY = {
       "zh": "文件过大, 请上传小于1MB的文件。"
     }
   },
-  "views.index.SimpleIndex": {
-    "copyFailed": { "en": "Copy failed", "zh": "复制失败" },
-    "fetchMailsFailed": { "en": "Failed to fetch emails", "zh": "获取邮件失败" },
-    "deleteMailFailed": { "en": "Failed to delete email", "zh": "删除邮件失败" },
-    "mailboxSettings": {
-      "en": "Mailbox settings",
-      "zh": "邮箱设置"
-    },
-    "addressCopied": {
-      "en": "Address copied",
-      "zh": "地址复制成功"
-    },
-    "addressCredential": {
-      "en": "Address credential",
-      "zh": "邮箱地址凭证"
-    },
-    "addressCredentialTip": {
-      "en": "Please copy the address credential; you can use it to log in",
-      "zh": "请复制邮箱地址凭证，你可以使用它登录你的邮箱。"
-    },
-    "copyAddress": {
-      "en": "Copy",
-      "zh": "复制"
-    },
-    "deleteSuccess": {
-      "en": "Email deleted successfully",
-      "zh": "邮件删除成功"
-    },
-    "exitSimpleIndex": {
-      "en": "Exit simple mode",
-      "zh": "退出极简"
-    },
-    "mailCount": {
-      "en": "{current} / {total} emails",
-      "zh": "{current} / {total} 封邮件"
-    },
-    "nextPage": {
-      "en": "Next",
-      "zh": "下一页"
-    },
-    "noMails": {
-      "en": "No emails found",
-      "zh": "暂无邮件"
-    },
-    "prevPage": {
-      "en": "Previous",
-      "zh": "上一页"
-    },
-    "readStatusUpdated": {
-      "en": "Read status updated",
-      "zh": "已读状态已更新"
-    },
-    "refreshAfter": {
-      "en": "Refresh in {msg} seconds",
-      "zh": "{msg}秒后刷新"
-    },
-    "refreshMails": {
-      "en": "Refresh",
-      "zh": "刷新"
-    },
-    "refreshSuccess": {
-      "en": "Emails refreshed successfully",
-      "zh": "邮件刷新成功"
-    }
-  },
   "views.index.TelegramAddress": {
     "actions": {
       "en": "Actions",
@@ -1460,42 +1100,6 @@ export const MESSAGE_REGISTRY = {
       "en": "Unlink address",
       "zh": "解绑邮箱地址"
     }
-  },
-  "views.index.AddressBar": {
-    "addressCredential": {
-      "en": "Address credential",
-      "zh": "邮箱地址凭证"
-    },
-    "addressCredentialTip": {
-      "en": "Please copy the address credential; you can use it to log in to your email account.",
-      "zh": "请复制邮箱地址凭证，你可以使用它登录你的邮箱。"
-    },
-    "addressManage": {
-      "en": "Mailbox management",
-      "zh": "邮箱管理"
-    },
-    "addressPassword": {
-      "en": "Mailbox password",
-      "zh": "邮箱密码"
-    },
-    "fetchAddressError": {
-      "en": "The address credential is invalid or the address does not exist. This may also be a network issue; please try again later.",
-      "zh": "邮箱地址凭证无效或邮箱地址不存在，也可能是网络连接异常，请稍后再尝试。"
-    },
-    "linkWithAddressCredential": {
-      "en": "Open auto-login link",
-      "zh": "打开即可自动登录邮箱的链接"
-    },
-    "ok": {
-      "en": "Confirm",
-      "zh": "确定"
-    },
-    "userCenter": {
-      "en": "User center",
-      "zh": "用户中心"
-    },
-    "heroTitle": { "en": "Temporary email on kimolo.dev", "zh": "kimolo.dev 临时邮箱" },
-    "heroSubtitle": { "en": "Make an address, read what arrives, delete it when you're done.", "zh": "创建地址，查看收到的邮件，用完即删。" }
   },
   "views.admin.SendBox": {
     "query": {
@@ -1875,8 +1479,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "邮箱正则表达式"
     },
     "userEmailFormatTip": {
-      "en": "Use a regex to transform the email. Example: ^(.+)@old\\.com$ with $1@new.com",
-      "zh": "使用正则转换邮箱。示例: ^(.+)@old\\.com$ 配合 $1@new.com"
+      "en": "Use a regex to transform the email. Example: ^(.+){'@'}old\\.com$ with $1{'@'}new.com",
+      "zh": "使用正则转换邮箱。示例: ^(.+){'@'}old\\.com$ 配合 $1{'@'}new.com"
     },
     "userEmailReplace": {
       "en": "Replacement template",
@@ -2497,72 +2101,6 @@ export const MESSAGE_REGISTRY = {
       "zh": "成功"
     }
   },
-  "views.common.Appearance": {
-    "autoLoadRemoteImages": {
-      "en": "Automatically load external images in email body",
-      "zh": "自动加载邮件正文中的外部图片"
-    },
-    "autoRefreshInterval": {
-      "en": "Auto refresh interval (sec)",
-      "zh": "自动刷新间隔(秒)"
-    },
-    "bottom": {
-      "en": "Bottom",
-      "zh": "底部"
-    },
-    "globalTabplacement": {
-      "en": "Global tab placement",
-      "zh": "全局选项卡位置"
-    },
-    "left": {
-      "en": "Left",
-      "zh": "左侧"
-    },
-    "mailboxSplitSize": {
-      "en": "Left list width in two-column mailbox view",
-      "zh": "邮箱双栏视图左侧列表宽度占比"
-    },
-    "mailListView": {
-      "en": "Full-width mailbox list view",
-      "zh": "邮箱全宽列表视图"
-    },
-    "mailListPreviewLineClamp": {
-      "en": "Body preview lines",
-      "zh": "正文预览行数"
-    },
-    "off": {
-      "en": "Off",
-      "zh": "关闭"
-    },
-    "preferShowTextMail": {
-      "en": "Display text email by default",
-      "zh": "默认以文本显示邮件"
-    },
-    "right": {
-      "en": "Right",
-      "zh": "右侧"
-    },
-    "top": {
-      "en": "Top",
-      "zh": "顶部"
-    },
-    "useIframeShowMail": {
-      "en": "Show HTML email in an iframe",
-      "zh": "使用iframe显示HTML邮件"
-    },
-    "useSideMargin": {
-      "en": "Enable side margins on the left and right of the page",
-      "zh": "开启页面左右两侧侧边距"
-    },
-    "useSimpleIndex": {
-      "en": "Use simple mode",
-      "zh": "使用极简主页"
-    },
-    "useUTCDate": {
-      "en": "Use UTC dates",
-      "zh": "使用 UTC 时间"
-    }
-  },
   "views.admin.AccountSettings": {
     "actions": {
       "en": "Actions",
@@ -2653,8 +2191,8 @@ export const MESSAGE_REGISTRY = {
       "zh": "转发地址不能为空"
     },
     "forward_placeholder": {
-      "en": "forward@example.com",
-      "zh": "forward@example.com"
+      "en": "forward{'@'}example.com",
+      "zh": "forward{'@'}example.com"
     },
     "forwarding_rule_warning": {
       "en": "Each rule runs independently. The forward address must be a verified address.",
@@ -3168,6 +2706,215 @@ export const MESSAGE_REGISTRY = {
       "en": "If you need help, please contact the administrator ({msg})",
       "zh": "如果你需要帮助，请联系管理员 ({msg})"
     }
+  },
+  "components.AccountMenu": {
+    "openMenu": { "en": "Account menu", "zh": "账户菜单" },
+    "hello": { "en": "Signed in", "zh": "已登录" },
+    "notSignedIn": { "en": "Not signed in", "zh": "未登录" },
+    "signInHint": { "en": "Sign in to use your addresses on any device", "zh": "登录后可在任何设备上使用你的地址" },
+    "account": { "en": "Account", "zh": "账户" },
+    "signIn": { "en": "Sign in", "zh": "登录" },
+    "manageAddresses": { "en": "Manage addresses", "zh": "管理地址" },
+    "adminConsole": { "en": "Admin console", "zh": "管理后台" },
+    "adminSignIn": { "en": "Admin sign in", "zh": "管理员登录" },
+    "adminSignOut": { "en": "Sign out of admin", "zh": "退出管理员" },
+    "signOut": { "en": "Sign out", "zh": "退出登录" }
+  },
+  "components.AddressSwitcher": {
+    "telegramAddresses": { "en": "Telegram addresses", "zh": "Telegram 地址" },
+    "accountAddresses": { "en": "In your account", "zh": "账户中的地址" },
+    "browserAddresses": { "en": "Saved in this browser", "zh": "保存在此浏览器" },
+    "switchFailed": { "en": "Couldn't switch to that address", "zh": "无法切换到该地址" },
+    "copied": { "en": "Address copied", "zh": "地址已复制" },
+    "copyFailed": { "en": "Couldn't copy. Copy it yourself: {value}", "zh": "无法复制，请手动复制：{value}" },
+    "switchAddress": { "en": "Switch address", "zh": "切换地址" },
+    "label": { "en": "Address", "zh": "地址" },
+    "noOtherAddresses": { "en": "No other addresses yet", "zh": "暂无其他地址" },
+    "manage": { "en": "Manage addresses", "zh": "管理地址" },
+    "signInDetails": { "en": "Sign-in details for this address", "zh": "此地址的登录信息" },
+    "copy": { "en": "Copy address", "zh": "复制地址" }
+  },
+  "components.AppShell": {
+    "title": { "en": "Kimolo Mail", "zh": "Kimolo Mail" },
+    "compose": { "en": "Compose", "zh": "写邮件" },
+    "manageAddresses": { "en": "Manage addresses", "zh": "管理地址" },
+    "sitePasswordTitle": { "en": "Enter the site password", "zh": "输入站点密码" },
+    "sitePasswordTip": { "en": "This site is private. Ask its owner for the password.", "zh": "此站点为私有站点，请向站长索取密码。" },
+    "password": { "en": "Password", "zh": "密码" },
+    "continue": { "en": "Continue", "zh": "继续" }
+  },
+  "components.ComposeWindow": {
+    "sent": { "en": "Message sent", "zh": "邮件已发送" },
+    "title": { "en": "New message", "zh": "新邮件" },
+    "restore": { "en": "Restore", "zh": "还原" },
+    "minimize": { "en": "Minimize", "zh": "最小化" },
+    "exitFullScreen": { "en": "Exit full screen", "zh": "退出全屏" },
+    "fullScreen": { "en": "Full screen", "zh": "全屏" },
+    "close": { "en": "Close", "zh": "关闭" },
+    "closeTip": { "en": "Close (your draft is kept)", "zh": "关闭（草稿会保留）" }
+  },
+  "components.QuickSettings": {
+    "title": { "en": "Quick settings", "zh": "快速设置" },
+    "close": { "en": "Close", "zh": "关闭" },
+    "seeAll": { "en": "See all settings", "zh": "查看所有设置" },
+    "theme": { "en": "Theme", "zh": "主题" },
+    "light": { "en": "Light", "zh": "浅色" },
+    "dark": { "en": "Dark", "zh": "深色" },
+    "density": { "en": "Density", "zh": "显示密度" },
+    "densityDefault": { "en": "Default", "zh": "默认" },
+    "densityComfortable": { "en": "Comfortable", "zh": "舒适" },
+    "densityCompact": { "en": "Compact", "zh": "紧凑" },
+    "readingPane": { "en": "Reading pane", "zh": "阅读窗格" },
+    "noSplit": { "en": "No split", "zh": "不分栏" },
+    "rightOfInbox": { "en": "Right of inbox", "zh": "收件箱右侧" },
+    "language": { "en": "Language", "zh": "语言" }
+  },
+  "components.ShortcutHelp": {
+    "title": { "en": "Keyboard shortcuts", "zh": "键盘快捷键" },
+    "older": { "en": "Older email", "zh": "较旧的邮件" },
+    "newer": { "en": "Newer email", "zh": "较新的邮件" },
+    "open": { "en": "Open email", "zh": "打开邮件" },
+    "back": { "en": "Back to inbox", "zh": "返回收件箱" },
+    "select": { "en": "Select email", "zh": "选择邮件" },
+    "star": { "en": "Star or unstar", "zh": "加星标或取消星标" },
+    "delete": { "en": "Delete", "zh": "删除" },
+    "markUnread": { "en": "Mark as unread", "zh": "标为未读" },
+    "markRead": { "en": "Mark as read", "zh": "标为已读" },
+    "copyCode": { "en": "Copy code", "zh": "复制验证码" },
+    "search": { "en": "Search mail", "zh": "搜索邮件" },
+    "help": { "en": "Show shortcuts", "zh": "显示快捷键" },
+    "or": { "en": "or", "zh": "或" },
+    "note": { "en": "Shortcuts don't work while you type in a box.", "zh": "在输入框中打字时快捷键不生效。" },
+    "on": { "en": "On", "zh": "开" },
+    "off": { "en": "Off", "zh": "关" }
+  },
+  "components.Sidebar": {
+    "inbox": { "en": "Inbox", "zh": "收件箱" },
+    "sent": { "en": "Sent", "zh": "已发送" },
+    "settings": { "en": "Settings", "zh": "设置" },
+    "label": { "en": "Folders", "zh": "文件夹" },
+    "compose": { "en": "Compose", "zh": "写邮件" },
+    "shortcuts": { "en": "Keyboard shortcuts", "zh": "键盘快捷键" }
+  },
+  "components.Snackbar": {
+    "close": { "en": "Close", "zh": "关闭" }
+  },
+  "components.TopBar": {
+    "menu": { "en": "Main menu", "zh": "主菜单" },
+    "home": { "en": "Kimolo Mail home", "zh": "Kimolo Mail 首页" },
+    "search": { "en": "Search mail", "zh": "搜索邮件" },
+    "clearSearch": { "en": "Clear search", "zh": "清除搜索" },
+    "help": { "en": "Keyboard shortcuts", "zh": "键盘快捷键" }
+  },
+  "components.CodeChip": {
+    "copyCode": { "en": "Copy code {code}", "zh": "复制验证码 {code}" },
+    "copyLink": { "en": "Copy link", "zh": "复制链接" },
+    "copyCodeTip": { "en": "Copy the code (shortcut: c)", "zh": "复制验证码（快捷键 c）" },
+    "copyLinkTip": { "en": "Copies the sign-in link. It won't be opened.", "zh": "复制登录链接，不会打开它。" },
+    "noCode": { "en": "No code found in this email", "zh": "此邮件中未找到验证码" },
+    "linkCopied": { "en": "Link copied", "zh": "链接已复制" },
+    "codeCopied": { "en": "Code copied", "zh": "验证码已复制" },
+    "copyFailed": { "en": "Couldn't copy. Copy it yourself: {value}", "zh": "无法复制，请手动复制：{value}" }
+  },
+  "components.MailRow": {
+    "noSubject": { "en": "(no subject)", "zh": "（无主题）" },
+    "select": { "en": "Select", "zh": "选择" },
+    "unstar": { "en": "Unstar", "zh": "取消星标" },
+    "star": { "en": "Star", "zh": "加星标" },
+    "starred": { "en": "Starred", "zh": "已加星标" },
+    "notStarred": { "en": "Not starred", "zh": "未加星标" },
+    "to": { "en": "To: {address}", "zh": "收件人：{address}" },
+    "hasAttachments": { "en": "Has attachments", "zh": "有附件" },
+    "markRead": { "en": "Mark as read", "zh": "标为已读" },
+    "markUnread": { "en": "Mark as unread", "zh": "标为未读" },
+    "delete": { "en": "Delete", "zh": "删除" }
+  },
+  "components.MailView": {
+    "noSubject": { "en": "(no subject)", "zh": "（无主题）" },
+    "showFormatted": { "en": "Show formatted", "zh": "显示格式化内容" },
+    "showPlainText": { "en": "Show plain text", "zh": "显示纯文本" },
+    "showOriginal": { "en": "Show original", "zh": "显示原始邮件" },
+    "download": { "en": "Download", "zh": "下载" },
+    "print": { "en": "Print", "zh": "打印" },
+    "openInNewWindow": { "en": "Open in new window", "zh": "在新窗口中打开" },
+    "back": { "en": "Back to inbox", "zh": "返回收件箱" },
+    "delete": { "en": "Delete", "zh": "删除" },
+    "markRead": { "en": "Mark as read", "zh": "标为已读" },
+    "markUnread": { "en": "Mark as unread", "zh": "标为未读" },
+    "more": { "en": "More", "zh": "更多" },
+    "position": { "en": "{n} of {total}", "zh": "第 {n} 封，共 {total} 封" },
+    "newer": { "en": "Newer", "zh": "较新" },
+    "older": { "en": "Older", "zh": "较旧" },
+    "unstar": { "en": "Unstar", "zh": "取消星标" },
+    "star": { "en": "Star", "zh": "加星标" },
+    "to": { "en": "to {address}", "zh": "发送至 {address}" },
+    "imagesHidden": { "en": "Images in this email are hidden.", "zh": "此邮件中的图片已隐藏。" },
+    "showImages": { "en": "Show images", "zh": "显示图片" },
+    "attachments": { "en": "Attachments ({n})", "zh": "附件（{n}）" },
+    "downloadFile": { "en": "Download", "zh": "下载" },
+    "unnamedFile": { "en": "Unnamed file", "zh": "未命名文件" },
+    "saveToStorage": { "en": "Save to storage", "zh": "保存到存储" },
+    "reply": { "en": "Reply", "zh": "回复" },
+    "forward": { "en": "Forward", "zh": "转发" }
+  },
+  "views.index.Welcome": {
+    "title": { "en": "Get a free email address", "zh": "获取免费邮箱地址" },
+    "subtitle": { "en": "Create an address in one click, or sign in with one you already have.", "zh": "一键创建地址，或用已有地址登录。" },
+    "addressError": { "en": "The saved address couldn't be opened. Create a new one or sign in again.", "zh": "无法打开已保存的地址。请创建新地址或重新登录。" },
+    "or": { "en": "or", "zh": "或" },
+    "signInAccount": { "en": "Sign in to your account", "zh": "登录你的账户" },
+    "pickTitle": { "en": "Choose an address", "zh": "选择一个地址" },
+    "pickSubtitle": { "en": "Open one of your addresses, or create a new one.", "zh": "打开你的一个地址，或创建新地址。" }
+  },
+  "views.settings.GeneralSettings": {
+    "refreshOff": { "en": "Off", "zh": "关闭" },
+    "refresh30s": { "en": "Every 30 seconds", "zh": "每 30 秒" },
+    "refresh1m": { "en": "Every minute", "zh": "每分钟" },
+    "refresh5m": { "en": "Every 5 minutes", "zh": "每 5 分钟" },
+    "refreshSeconds": { "en": "Every {n} seconds", "zh": "每 {n} 秒" },
+    "language": { "en": "Language", "zh": "语言" },
+    "theme": { "en": "Theme", "zh": "主题" },
+    "light": { "en": "Light", "zh": "浅色" },
+    "dark": { "en": "Dark", "zh": "深色" },
+    "density": { "en": "Density", "zh": "显示密度" },
+    "densityDefault": { "en": "Default", "zh": "默认" },
+    "densityComfortable": { "en": "Comfortable", "zh": "舒适" },
+    "densityCompact": { "en": "Compact", "zh": "紧凑" },
+    "readingPane": { "en": "Reading pane", "zh": "阅读窗格" },
+    "noSplit": { "en": "No split", "zh": "不分栏" },
+    "rightOfInbox": { "en": "Right of inbox", "zh": "收件箱右侧" },
+    "readingPaneHelp": { "en": "On wide screens, emails open next to the list.", "zh": "宽屏时在列表旁打开邮件。" },
+    "pageSize": { "en": "Page size", "zh": "每页数量" },
+    "pageSizeBefore": { "en": "Show", "zh": "每页显示" },
+    "pageSizeAfter": { "en": "emails per page", "zh": "封邮件" },
+    "autoRefresh": { "en": "Check for new mail", "zh": "自动检查新邮件" },
+    "autoRefreshHelp": { "en": "Only the first page refreshes, so an open email isn't interrupted.", "zh": "仅刷新第一页，不会打断正在阅读的邮件。" },
+    "images": { "en": "Images", "zh": "图片" },
+    "imagesAsk": { "en": "Ask before showing images from the web", "zh": "显示网络图片前先询问" },
+    "imagesAlways": { "en": "Always show images", "zh": "始终显示图片" },
+    "imagesHelp": { "en": "Images from the web can tell the sender when you opened the email.", "zh": "网络图片可能会让发件人知道你何时打开了邮件。" },
+    "openAs": { "en": "Open emails as", "zh": "邮件打开方式" },
+    "openFormatted": { "en": "Formatted (HTML)", "zh": "格式化内容（HTML）" },
+    "openPlainText": { "en": "Plain text", "zh": "纯文本" },
+    "dates": { "en": "Dates", "zh": "日期" },
+    "datesLocal": { "en": "My time zone", "zh": "本地时区" },
+    "datesUtc": { "en": "UTC", "zh": "UTC" },
+    "shortcuts": { "en": "Keyboard shortcuts", "zh": "键盘快捷键" },
+    "shortcutsOn": { "en": "On", "zh": "开启" },
+    "shortcutsOff": { "en": "Off", "zh": "关闭" },
+    "shortcutsHelp": { "en": "Press ? in the inbox to see them.", "zh": "在收件箱中按 ? 查看。" }
+  },
+  "views.Settings": {
+    "title": { "en": "Settings", "zh": "设置" },
+    "general": { "en": "General", "zh": "常规" },
+    "address": { "en": "Address", "zh": "地址" },
+    "autoReply": { "en": "Auto reply", "zh": "自动回复" },
+    "webhook": { "en": "Webhooks", "zh": "Webhook" },
+    "attachments": { "en": "Saved attachments", "zh": "已保存的附件" },
+    "about": { "en": "About", "zh": "关于" }
+  },
+  "views.telegram.Mail": {
+    "showImages": { "en": "Show images", "zh": "显示图片" }
   }
 } as const
 

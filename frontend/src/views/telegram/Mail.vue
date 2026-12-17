@@ -1,16 +1,25 @@
 <script setup>
+import { useScopedI18n } from '@/i18n/app';
 import { useRoute } from 'vue-router'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
-import { onMounted, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { processItem } from '../../utils/email-parser'
 import { utcToLocalDate } from '../../utils';
+import { prepareMailBody } from '../../utils/mail-document'
+import MailFrame from '../../components/mail/MailFrame.vue'
+import CodeChip from '../../components/mail/CodeChip.vue'
 
-const { telegramApp, loading, useUTCDate } = useGlobalState()
+const { telegramApp, loading, useUTCDate, alwaysShowImages } = useGlobalState()
+const { t } = useScopedI18n('views.telegram.Mail')
+const showImages = ref(false)
 const route = useRoute()
 
 const curMail = ref({});
+const prepared = computed(() => curMail.value.message
+    ? prepareMailBody(curMail.value, { showImages: alwaysShowImages.value || showImages.value })
+    : { body: '', blocked: 0 })
 
 watch(telegramApp, async () => {
     if (telegramApp.value.initData) {
@@ -45,33 +54,59 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="center">
-        <n-card :bordered="false" embedded v-if="curMail.message" style="max-width: 800px; height: 100%;">
-            <n-tag type="info">
-                ID: {{ curMail.id }}
-            </n-tag>
-            <n-tag type="info">
-                Date: {{ utcToLocalDate(curMail.created_at, useUTCDate) }}
-            </n-tag>
-            <n-tag type="info">
-                FROM: {{ curMail.source }}
-            </n-tag>
-            <n-tag v-if="showEMailTo" type="info">
-                TO: {{ curMail.address }}
-            </n-tag>
-            <iframe :srcdoc="curMail.message" style="margin-top: 10px;width: 100%; height: 100%;">
-            </iframe>
-        </n-card>
+    <div class="km-tg">
+        <div v-if="curMail.message" class="km-tg__card">
+            <h2 class="km-tg__subject">{{ curMail.subject }}</h2>
+            <div class="km-tg__meta">
+                <div>{{ curMail.source }}</div>
+                <div>{{ curMail.address }}</div>
+                <div>{{ utcToLocalDate(curMail.created_at, useUTCDate) }} · #{{ curMail.id }}</div>
+            </div>
+            <CodeChip v-if="curMail.id" :mail="curMail" class="km-tg__chip" />
+            <button v-if="prepared.blocked && !showImages && !alwaysShowImages" type="button" class="km-tg__images"
+                @click="showImages = true">{{ t('showImages') }}</button>
+            <MailFrame :key="`${curMail.id}-${showImages}`" :body="prepared.body"
+                :show-images="alwaysShowImages || showImages" :title="curMail.subject" />
+        </div>
     </div>
+
 </template>
 
-
 <style scoped>
-.center {
+.km-tg {
     display: flex;
-    text-align: left;
-    place-items: center;
     justify-content: center;
-    height: 80vh;
+    padding: 12px;
+}
+
+.km-tg__card {
+    width: 100%;
+    max-width: 800px;
+}
+
+.km-tg__subject {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 400;
+}
+
+.km-tg__meta {
+    margin-bottom: 12px;
+    color: var(--km-muted);
+    font-size: 13px;
+}
+
+.km-tg__chip {
+    margin-bottom: 12px;
+}
+
+.km-tg__images {
+    display: block;
+    margin-bottom: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--km-accent);
+    cursor: pointer;
 }
 </style>

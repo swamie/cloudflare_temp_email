@@ -1,169 +1,138 @@
 <script setup>
-import { defineAsyncComponent, onMounted, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useMessage } from 'naive-ui'
+import { CloseRound } from '@vicons/material'
 import { useScopedI18n } from '@/i18n/app'
-import { useRoute } from 'vue-router'
 
 import { useGlobalState } from '../store'
 import { api } from '../api'
-import { useIsMobile } from '../utils/composables'
-import { FullscreenExitOutlined } from '@vicons/material'
+import { getRouterPathWithLang } from '../utils'
+import MailBox from '../components/MailBox.vue'
+import SendBox from '../components/SendBox.vue'
+import Welcome from './index/Welcome.vue'
 
-import AddressBar from './index/AddressBar.vue';
-import MailBox from '../components/MailBox.vue';
-import SendBox from '../components/SendBox.vue';
-import AutoReply from './index/AutoReply.vue';
-import AccountSettings from './index/AccountSettings.vue';
-import Appearance from './common/Appearance.vue';
-import Webhook from './index/Webhook.vue';
-import Attachment from './index/Attachment.vue';
-import About from './common/About.vue';
-import SimpleIndex from './index/SimpleIndex.vue';
-
-const { loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex } = useGlobalState()
+// Inbox ("/") and Sent ("/sent"). Without an address it shows the welcome
+// screen to create one or sign in.
+const { settings, openSettings, searchQuery, composeOpen } = useGlobalState()
 const message = useMessage()
 const route = useRoute()
-const isMobile = useIsMobile()
+const router = useRouter()
+const { t, locale } = useScopedI18n('views.Index')
 
-const SendMail = defineAsyncComponent(() => {
-  loading.value = true;
-  return import('./index/SendMail.vue')
-    .finally(() => loading.value = false);
-});
+const folder = computed(() => route.path.replace(/^\/(zh|en|es|pt-BR|ja|de)(?=\/|$)/, '').startsWith('/sent') ? 'sent' : 'inbox')
 
-const { t } = useScopedI18n('views.Index')
+// ?mail_id= link (from webhooks and notifications): show just that email.
+const mailIdQuery = computed(() => {
+  const id = Number(route.query.mail_id)
+  return Number.isInteger(id) && id > 0 ? id : 0
+})
+const mailBoxKey = ref(0)
+watch(mailIdQuery, () => { mailBoxKey.value++ })
 
 const fetchMailData = async (limit, offset) => {
   if (mailIdQuery.value > 0) {
-    const singleMail = await api.fetch(`/api/mail/${mailIdQuery.value}`);
-    if (singleMail) return { results: [singleMail], count: 1 };
-    return { results: [], count: 0 };
+    const singleMail = await api.fetch(`/api/mail/${mailIdQuery.value}`)
+    return singleMail ? { results: [singleMail], count: 1 } : { results: [], count: 0 }
   }
-  return await api.fetch(`/api/mails?limit=${limit}&offset=${offset}`);
-};
+  return await api.fetch(`/api/mails?limit=${limit}&offset=${offset}`)
+}
 
-const deleteMail = async (curMailId) => {
-  await api.fetch(`/api/mails/${curMailId}`, { method: 'DELETE' });
-};
+const deleteMail = async (id) => {
+  await api.fetch(`/api/mails/${id}`, { method: 'DELETE' })
+}
 
 const updateMailReadStatus = async (id, isUnread) => {
   await api.fetch(`/api/mails/${id}/read`, {
     method: 'PATCH',
     body: JSON.stringify({ isUnread }),
-    showLoading: false
+    showLoading: false,
   })
 }
 
-const deleteSenboxMail = async (curMailId) => {
-  await api.fetch(`/api/sendbox/${curMailId}`, { method: 'DELETE' });
-};
+const fetchSentData = async (limit, offset) => await api.fetch(`/api/sendbox?limit=${limit}&offset=${offset}`)
+const deleteSentMail = async (id) => {
+  await api.fetch(`/api/sendbox/${id}`, { method: 'DELETE' })
+}
 
-const fetchSenboxData = async (limit, offset) => {
-  return await api.fetch(`/api/sendbox?limit=${limit}&offset=${offset}`);
-};
-
-const saveToS3 = async (mail_id, filename, blob) => {
+const saveToS3 = async (mailId, filename, blob) => {
   try {
-    const { url } = await api.fetch(`/api/attachment/put_url`, {
+    const { url } = await api.fetch('/api/attachment/put_url', {
       method: 'POST',
-      body: JSON.stringify({ key: `${mail_id}/${filename}` })
-    });
-    // upload to s3 by formdata
-    const formData = new FormData();
-    formData.append(filename, blob);
-    await fetch(url, {
-      method: 'PUT',
-      body: formData
-    });
-    message.success(t('saveToS3Success'));
+      body: JSON.stringify({ key: `${mailId}/${filename}` }),
+    })
+    const formData = new FormData()
+    formData.append(filename, blob)
+    await fetch(url, { method: 'PUT', body: formData })
+    message.success(t('saveToS3Success'))
   } catch (error) {
-    console.error(error);
-    message.error(error.message || "save to s3 error");
+    console.error(error)
+    message.error(error.message || 'save to s3 error')
   }
 }
 
-const mailBoxKey = ref("")
-const mailIdQuery = ref("")
-const showMailIdQuery = ref(false)
-
-const queryMail = () => {
-  mailBoxKey.value = Date.now();
+const showAll = async () => {
+  await router.push(getRouterPathWithLang('/', locale.value))
 }
 
-watch(route, () => {
-  if (!route.query.mail_id) {
-    showMailIdQuery.value = false;
-    mailIdQuery.value = "";
-    queryMail();
-  }
-})
-
-onMounted(() => {
-  if (route.query.mail_id) {
-    showMailIdQuery.value = true;
-    mailIdQuery.value = route.query.mail_id;
-    queryMail();
-  }
-})
+const openCompose = () => { composeOpen.value = true }
 </script>
 
 <template>
-  <div>
-    <div v-if="useSimpleIndex">
-      <SimpleIndex />
+  <div class="km-index">
+    <div v-if="!settings.fetched" class="km-panel km-index__loading">
+      <n-skeleton text :repeat="8" />
     </div>
-    <div v-else>
-      <AddressBar />
-      <n-tabs v-if="settings.address" type="line" class="km-main-tabs" v-model:value="indexTab" :placement="globalTabplacement">
-        <template #prefix v-if="!isMobile">
-          <n-button @click="useSimpleIndex = true" tertiary size="small">
-            <template #icon>
-              <n-icon>
-                <FullscreenExitOutlined />
-              </n-icon>
-            </template>
-            {{ t('enterSimpleMode') }}
-          </n-button>
-        </template>
-        <n-tab-pane name="mailbox" :tab="t('inbox')">
-          <div v-if="showMailIdQuery" style="margin-bottom: 10px;">
-            <n-input-group>
-              <n-input v-model:value="mailIdQuery" />
-              <n-button @click="queryMail" type="primary" tertiary>
-                {{ t('query') }}
-              </n-button>
-            </n-input-group>
-          </div>
-          <MailBox :key="mailBoxKey" :showEMailTo="false" :showReply="openSettings.enableSendMail" :showSaveS3="openSettings.isS3Enabled"
-            :saveToS3="saveToS3" :enableUserDeleteEmail="openSettings.enableUserDeleteEmail"
-            :fetchMailData="fetchMailData" :deleteMail="deleteMail" :showFilterInput="true"
-            :enableMailReadStatus="openSettings.enableMailReadStatus" :updateMailReadStatus="updateMailReadStatus" />
-        </n-tab-pane>
-        <n-tab-pane v-if="openSettings.enableSendMail" name="sendbox" :tab="t('sendbox')">
-          <SendBox :fetchMailData="fetchSenboxData" :enableUserDeleteEmail="openSettings.enableUserDeleteEmail"
-            :deleteMail="deleteSenboxMail" />
-        </n-tab-pane>
-        <n-tab-pane v-if="openSettings.enableSendMail" name="sendmail" :tab="t('sendmail')">
-          <SendMail />
-        </n-tab-pane>
-        <n-tab-pane name="accountSettings" :tab="t('mailboxSettings')">
-          <AccountSettings />
-        </n-tab-pane>
-        <n-tab-pane name="appearance" :tab="t('appearance')">
-          <Appearance :showUseSimpleIndex="true" />
-        </n-tab-pane>
-        <n-tab-pane v-if="openSettings.enableAutoReply" name="auto_reply" :tab="t('auto_reply')">
-          <AutoReply />
-        </n-tab-pane>
-        <n-tab-pane v-if="openSettings.enableWebhook" name="webhook" :tab="t('webhookSettings')">
-          <Webhook />
-        </n-tab-pane>
-        <n-tab-pane v-if="openSettings.isS3Enabled" name="s3_attachment" :tab="t('s3Attachment')">
-          <Attachment />
-        </n-tab-pane>
-        <n-tab-pane v-if="openSettings.enableIndexAbout" name="about" :tab="t('about')">
-          <About />
-        </n-tab-pane>
-      </n-tabs>
-    </div>
+    <Welcome v-else-if="!settings.address" />
+    <template v-else>
+      <div v-if="mailIdQuery && folder === 'inbox'" class="km-index__filter">
+        <span>{{ t('showingOne', { id: mailIdQuery }) }}</span>
+        <button type="button" class="km-icon-btn km-icon-btn--sm" :aria-label="t('showAll')" :title="t('showAll')"
+          @click="showAll">
+          <n-icon :component="CloseRound" />
+        </button>
+      </div>
+      <MailBox v-if="folder === 'inbox'" :key="`inbox-${mailBoxKey}`" fill enable-shortcuts :open-first="!!mailIdQuery"
+        :show-e-mail-to="false" :show-reply="openSettings.enableSendMail" :show-save-s3="openSettings.isS3Enabled"
+        :save-to-s3="saveToS3" :enable-user-delete-email="openSettings.enableUserDeleteEmail"
+        :fetch-mail-data="fetchMailData" :delete-mail="deleteMail" :search-query="searchQuery"
+        :enable-mail-read-status="openSettings.enableMailReadStatus" :update-mail-read-status="updateMailReadStatus"
+        @reply="openCompose" @forward="openCompose" />
+      <SendBox v-else-if="openSettings.enableSendMail" key="sent" fill :fetch-mail-data="fetchSentData"
+        :enable-user-delete-email="openSettings.enableUserDeleteEmail" :delete-mail="deleteSentMail" />
+      <div v-else class="km-panel km-panel--padded">{{ t('sendingOff') }}</div>
+    </template>
   </div>
 </template>
+
+<style scoped>
+.km-index {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.km-index > :deep(.km-box),
+.km-index > :deep(.km-sent) {
+  flex: 1;
+  min-height: 0;
+}
+
+.km-index__loading {
+  flex: 1;
+  padding: 24px;
+}
+
+.km-index__filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin-bottom: 8px;
+  padding: 0 4px 0 12px;
+  border-radius: var(--km-radius-sm);
+  background: var(--km-accent-soft);
+  font-size: 13px;
+}
+</style>

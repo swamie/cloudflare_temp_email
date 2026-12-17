@@ -10,6 +10,12 @@
 
 ### Features
 
+- feat: |Frontend| A webmail-style layout: a top bar (Kimolo logo, Search mail, an address switcher with a copy button, a settings gear and an avatar menu), a left sidebar (Compose, Inbox, Sent, Settings) and a light theme by default; simple mode became a density option (Default, Comfortable, Compact); Mailbox settings and Appearance are merged into one Settings page
+- feat: |Frontend| Mail list: select all or by read, unread or starred; refresh; Check for new mail (Off, 30 s, 1 min, 5 min); "1–20 of 189" paging with the page size in Settings; rows show sender, subject and preview, with Delete and Mark read/unread on hover; stars are kept in this browser
+- feat: |Frontend| An email opens in place of the list (or right of the inbox), with Back, Delete, Mark unread, Download, Show original, Print, Open in new window and Newer/Older
+- feat: |Frontend| One-click code copy: rules in the browser find verification codes (no AI or outside service) and show "Copy code 365805" under the subject and a small chip on list rows, shortcut `c`; magic sign-in links get "Copy link", which copies and never opens them
+- feat: |Frontend| Keyboard shortcuts j/k, Enter or o, u, #, x, s, Shift+u, Shift+i, /, c and ?, off while typing; a phone layout with a drawer menu and a floating Compose button
+- feat: |Frontend| All interface text reworded in plain language, and completed in Spanish, Portuguese, Japanese and German
 - feat: |Overwatch| the accounts page is now a compact list sorted by best rank, with a summary strip, BattleTag search, All/Ranked/Unranked/Not found filters, colored rank dots and icon buttons; Remove moved into a ⋯ menu with a confirmation
 - feat: |Overwatch| a Predicted rank per role (rank plus placement games), saved on the server via `POST /ow_api/accounts/:id/predicted` and never touched by Update ranks. **Upgrade note**: run `db/2026-12-09-ow-predicted.sql` on the D1 database before deploying
 - feat: |Overwatch| `/overwatch` page behind the new `OW_PASSWORD` secret: a list of Battle.net accounts with OverFast ranks (Tank, DPS, Support, 6v6), copy buttons for the hidden email and password (stored AES-GCM encrypted), and a Get login code button that shows the newest Blizzard security code under 10 minutes old, in any language; codes pause for an hour after any other kind of Blizzard account email
@@ -21,6 +27,8 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Email bodies now render in a sandboxed iframe (no scripts, with a content security policy) and images from the web stay hidden until you click Show images, or turn on Always show images in Settings; Sent mail and the Telegram mail page work the same way. HTML emails could previously run scripts or reveal when they were opened
+- fix: |Admin| Two hints containing `@` broke the translator and now show correctly
 - fix: |Mail| Lowercase the recipient address before lookup and storage; senders such as Blizzard address mail as typed (`MSTATO@`), which stored it under an uppercase address that the exact-match, lowercase inbox query never returned
 - fix: |Mail| Check the SMTP envelope sender and every From email address against sender blacklists; parse addresses independently so body parsing failures or multiple From addresses cannot skip matching; preserve envelope checks on address parsing errors
 - fix: |AI Extract| In `ai` mode, an address allowlist miss now skips only the Workers AI call and still falls back to local verification-code extraction

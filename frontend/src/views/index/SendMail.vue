@@ -5,7 +5,7 @@ import { useScopedI18n } from '@/i18n/app'
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { SendRound } from '@vicons/material'
 import AdminContact from '../common/AdminContact.vue'
-import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
+import MailFrame from '../../components/mail/MailFrame.vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -19,9 +19,11 @@ const sending = ref(false)
 
 
 const {
-    settings, sendMailModel, indexTab, userSettings,
-    autoLoadRemoteImages, isDark,
+    settings, sendMailModel, composeOpen, userSettings,
+    alwaysShowImages, isDark,
 } = useGlobalState()
+
+const emit = defineEmits(['sent'])
 
 const { t } = useScopedI18n('views.index.SendMail')
 
@@ -33,7 +35,7 @@ const contentTypes = computed(() => [
 
 const previewContent = computed(() => {
     const content = `${sendMailModel.value.content ?? ''}`
-    return autoLoadRemoteImages.value
+    return alwaysShowImages.value
         ? sanitizeHtml(content)
         : blockRemoteContent(content).html
 })
@@ -114,7 +116,8 @@ const send = async () => {
         }
         isPreview.value = false
         message.success(t("successSend"));
-        indexTab.value = 'sendbox'
+        composeOpen.value = false
+        emit('sent')
     } catch (error) {
         message.error(error.message || "error");
     } finally {
@@ -249,7 +252,7 @@ onMounted(async () => {
                         </div>
 
                         <div v-if="isPreview && sendMailModel.contentType !== 'text'" class="compose-preview">
-                            <ShadowHtmlComponent :htmlContent="previewContent" :isDark="isDark" />
+                            <MailFrame :body="previewContent" :show-images="alwaysShowImages" />
                         </div>
                         <div v-else-if="sendMailModel.contentType === 'rich'" class="rich-editor">
                             <Toolbar :defaultConfig="toolbarConfig" :editor="editorRef" mode="default" />

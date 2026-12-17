@@ -30,7 +30,7 @@ const installLocaleInitScript = async (page: Page, locales: string[], preferredL
 
 const selectLanguage = async (page: Page, selectTrigger: Locator, optionLabel: string) => {
   await selectTrigger.click();
-  const option = page.locator('.n-dropdown-option, .n-dropdown-option-body').filter({ hasText: optionLabel }).first();
+  const option = page.locator('.n-base-select-option').filter({ hasText: optionLabel }).first();
   await expect(option).toBeVisible();
   await option.click();
 };
@@ -52,10 +52,31 @@ test.describe('Locale switching', () => {
 
     await page.goto(`${FRONTEND_URL}/`);
 
-    await page.getByRole('button', { name: /菜单|Menu/i }).click();
+    // On phones the language picker lives on the Settings page, reached from the drawer.
+    await page.getByTestId('menu-button').click();
+    const drawer = page.locator('.n-drawer');
+    await expect(drawer).toBeVisible();
+    await drawer.getByTestId('nav-settings').click();
 
-    const drawerLocaleDropdown = page.locator('.n-drawer').getByRole('button', { name: /中文|English|Español|Português|日本語|Deutsch/ }).first();
-    await selectLanguage(page, drawerLocaleDropdown, 'Deutsch');
+    await expect(page).toHaveURL(`${FRONTEND_URL}/settings`);
+    const settingsLocaleSelect = page.getByTestId('general-settings').locator('.n-select').first();
+    await expect(settingsLocaleSelect).toContainText(/中文|English|Español|Português|日本語|Deutsch/);
+    await selectLanguage(page, settingsLocaleSelect, 'Deutsch');
+
+    await expect(page).toHaveURL(`${FRONTEND_URL}/de/settings`);
+    await expect.poll(() => page.evaluate(() => window.localStorage.getItem('preferredLocale'))).toBe('de');
+    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('de');
+  });
+
+  test('quick settings switch updates locale route and persisted preference', async ({ page }) => {
+    await installLocaleInitScript(page, ['zh-CN']);
+
+    await page.goto(`${FRONTEND_URL}/`);
+
+    await page.getByTestId('quick-settings').click();
+    const quickLocaleSelect = page.getByTestId('language-select');
+    await expect(quickLocaleSelect).toContainText('English');
+    await selectLanguage(page, quickLocaleSelect, 'Deutsch');
 
     await expect(page).toHaveURL(`${FRONTEND_URL}/de/`);
     await expect.poll(() => page.evaluate(() => window.localStorage.getItem('preferredLocale'))).toBe('de');

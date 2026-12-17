@@ -38,10 +38,12 @@ test.describe('Send mail composer', () => {
       await requestSendAccess(api, jwt);
 
       await page.goto(`${FRONTEND_URL}/en/?jwt=${jwt}`);
-      await page.getByText('Send email', { exact: true }).click();
+      await page.getByTestId('compose').click();
 
-      await expect(page.getByRole('heading', { name: 'Compose email', exact: true })).toBeVisible();
-      await expect(page.locator('.composer-title')).toContainText(created.address);
+      const composeWindow = page.getByTestId('compose-window');
+      await expect(composeWindow).toBeVisible();
+      await expect(composeWindow.getByRole('heading', { name: 'Compose email', exact: true })).toBeVisible();
+      await expect(composeWindow.locator('.composer-title')).toContainText(created.address);
 
       const expectedFieldOrder = [
         'send-mail-sender-address',
@@ -77,8 +79,13 @@ test.describe('Send mail composer', () => {
 
       const preview = page.locator('.compose-preview');
       await expect(preview).toBeVisible();
-      await expect(preview).toContainText('Preview heading');
-      await expect(preview.locator('script, [onerror]')).toHaveCount(0);
+      // The preview renders in the sandboxed mail frame (iframe srcdoc, no scripts).
+      const previewFrameElement = preview.getByTestId('mail-frame');
+      const previewFrame = preview.frameLocator('[data-testid=mail-frame]');
+      await expect(previewFrameElement).toHaveAttribute('sandbox', /^((?!allow-scripts).)*$/);
+      await expect(previewFrame.getByRole('heading', { name: 'Preview heading' })).toBeVisible();
+      await expect(previewFrame.locator('body')).toContainText('Preview body');
+      await expect(previewFrame.locator('script, [onerror]')).toHaveCount(0);
       expect(previewDialogAppeared).toBe(false);
 
       await page.getByRole('button', { name: 'Edit' }).click();
@@ -89,7 +96,8 @@ test.describe('Send mail composer', () => {
 
       await page.setViewportSize({ width: 320, height: 800 });
       await page.goto(`${FRONTEND_URL}/es/?jwt=${jwt}`);
-      await page.getByText('Enviar correo', { exact: true }).click();
+      // On narrow screens the compose button is a floating action button.
+      await page.getByTestId('compose-fab').click();
 
       await expect(page.getByRole('heading', { name: 'Redactar correo', exact: true })).toBeVisible();
       await expect(page.getByRole('textbox', { name: /^Dirección del destinatario/ })).toBeVisible();

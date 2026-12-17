@@ -43,28 +43,38 @@ test.describe('Reply HTML & XSS Sanitization', () => {
       });
 
       // Single dialog handler with phase tracking.
-      // During email rendering, the mail viewer uses an unsandboxed iframe so
-      // inline event handlers like onerror may fire — we dismiss those.
+      // The mail viewer renders the body in a sandboxed iframe without
+      // allow-scripts, so no dialog may fire while the email is shown either.
       // After clicking Reply, any dialog means the compose path failed to sanitize.
       let inComposePhase = false;
+      let viewDialogAppeared = false;
       let composeDialogAppeared = false;
       page.on('dialog', async (dialog) => {
         if (inComposePhase) composeDialogAppeared = true;
+        else viewDialogAppeared = true;
         await dialog.dismiss();
       });
 
       // Login with English locale
       await page.goto(`${FRONTEND_URL}/en/?jwt=${jwt}`);
 
-      // Open the email (use listitem to avoid strict mode violation
-      // when detail panel also shows the subject)
-      const mailItem = page.getByRole('listitem').getByText('XSS Test Email');
+      // Open the email from its list row
+      const mailItem = page.getByTestId('mail-row').filter({ hasText: 'XSS Test Email' });
       await expect(mailItem).toBeVisible({ timeout: 10_000 });
       await mailItem.click();
 
+      // The body renders in the sandboxed mail frame with the HTML kept
+      const mailFrame = page.getByTestId('mail-frame');
+      await expect(mailFrame).toHaveAttribute('sandbox', /^((?!allow-scripts).)*$/);
+      const body = page.frameLocator('[data-testid=mail-frame]');
+      await expect(body.getByRole('heading', { name: 'Important Message' })).toBeVisible({ timeout: 10_000 });
+      await expect(body.getByText('Styled paragraph')).toBeVisible();
+      await expect(body.locator('script, [onerror]')).toHaveCount(0);
+
       // Wait for Reply button to appear — signals email content has rendered
-      const replyButton = page.locator('button').filter({ hasText: /Reply/i }).first();
+      const replyButton = page.getByTestId('mail-view').getByRole('button', { name: 'Reply' });
       await expect(replyButton).toBeVisible({ timeout: 10_000 });
+      expect(viewDialogAppeared).toBe(false);
 
       // Click Reply — from here on, dialogs indicate sanitization failure (#857)
       inComposePhase = true;
@@ -74,7 +84,9 @@ test.describe('Reply HTML & XSS Sanitization', () => {
       // - <script> tags should be removed
       // - onerror attributes should be removed
       // - javascript: URLs should be removed
-      const composeArea = page.locator('.ql-editor, [contenteditable], textarea').first();
+      const composeWindow = page.getByTestId('compose-window');
+      await expect(composeWindow).toBeVisible({ timeout: 5_000 });
+      const composeArea = composeWindow.locator('.ql-editor, [contenteditable], textarea').first();
       await expect(composeArea).toBeVisible({ timeout: 5_000 });
 
       // Use inputValue() for <textarea> (Vue v-model sets .value, not innerHTML),
@@ -86,6 +98,7 @@ test.describe('Reply HTML & XSS Sanitization', () => {
 
       // Verify content is non-empty (guard against vacuous pass)
       expect(content.length).toBeGreaterThan(0);
+      expect(content).toContain('Important Message');
 
       // XSS vectors must be stripped
       expect(content).not.toContain('<script>');
