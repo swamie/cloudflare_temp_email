@@ -28,16 +28,24 @@ test.describe('Inbox Browser Flow', () => {
       // Login via JWT query param with /en/ path to force English locale
       await page.goto(`${FRONTEND_URL}/en/?jwt=${jwt}`);
 
-      // The mail subject should be visible in the inbox list item
-      const mailItem = page.getByRole('listitem').getByText(subject);
+      // The top bar shows the signed-in address
+      await expect(page.getByTestId('current-address')).toHaveText(address);
+
+      // The mail subject should be visible in the inbox list row
+      const mailItem = page.getByTestId('mail-row').filter({ hasText: subject });
       await expect(mailItem).toBeVisible({ timeout: 10_000 });
 
       // Click to open the email
       await mailItem.click();
 
-      // Verify the email detail panel shows the subject as a heading
-      // (n-card-header wraps n-card-header__main, both match heading role — use .first())
-      await expect(page.getByRole('heading', { name: subject }).first()).toBeVisible({ timeout: 5_000 });
+      // Verify the email view shows the subject as a heading
+      await expect(page.getByRole('heading', { name: subject })).toBeVisible({ timeout: 5_000 });
+      await expect(page.getByTestId('mail-subject')).toHaveText(subject);
+
+      // The HTML body renders inside the sandboxed mail frame
+      const body = page.frameLocator('[data-testid=mail-frame]');
+      await expect(body.getByRole('heading', { name: 'Welcome' })).toBeVisible();
+      await expect(body.locator('b')).toHaveText('browser test');
     } finally {
       try {
         if (jwt) await deleteAddress(api, jwt);

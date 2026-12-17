@@ -19,10 +19,17 @@ test.describe('Webhook Presets', () => {
       // Login via JWT
       await page.goto(`${FRONTEND_URL}/en/?jwt=${jwt}`);
 
-      // Click "Webhook Settings" in the sidebar menu
-      const webhookMenu = page.getByText('Webhook settings');
-      await expect(webhookMenu).toBeVisible({ timeout: 10_000 });
-      await webhookMenu.click();
+      // Open Settings from the sidebar, then the "Webhooks" tab
+      const settingsNav = page.getByTestId('nav-settings');
+      await expect(settingsNav).toBeVisible({ timeout: 10_000 });
+      await settingsNav.click();
+      const webhookTab = page.getByTestId('settings-page').locator('.n-tabs-tab').filter({ hasText: /^Webhooks$/ });
+      await expect(webhookTab).toBeVisible({ timeout: 10_000 });
+      await webhookTab.click();
+      await expect(page).toHaveURL(/\/settings\?tab=webhook$/);
+      // Settings tabs are animated: wait until the old pane has slid out so the
+      // hover-triggered presets dropdown opens on the settled button.
+      await expect(page.getByTestId('settings-page').locator('.n-tab-pane')).toHaveCount(1);
 
       // Verify presets button is visible
       const presetsBtn = page.getByRole('button', { name: 'Presets' });
