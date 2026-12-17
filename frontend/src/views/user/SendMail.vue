@@ -5,7 +5,7 @@ import { useScopedI18n } from '@/i18n/app'
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { SendRound } from '@vicons/material'
 import AdminContact from '../common/AdminContact.vue'
-import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
+import MailFrame from '../../components/mail/MailFrame.vue'
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -39,7 +39,7 @@ const props = defineProps({
 const emit = defineEmits(['addressScroll', 'sent', 'update:addressId'])
 
 const {
-    sendMailModel, userSettings, autoLoadRemoteImages, isDark,
+    sendMailModel, userSettings, alwaysShowImages, isDark,
 } = useGlobalState()
 
 const { t } = useScopedI18n('views.index.SendMail')
@@ -58,7 +58,7 @@ const contentTypes = computed(() => [
 
 const previewContent = computed(() => {
     const content = `${sendMailModel.value.content ?? ''}`
-    return autoLoadRemoteImages.value
+    return alwaysShowImages.value
         ? sanitizeHtml(content)
         : blockRemoteContent(content).html
 })
@@ -278,7 +278,7 @@ onMounted(async () => {
                         </div>
 
                         <div v-if="isPreview && sendMailModel.contentType !== 'text'" class="compose-preview">
-                            <ShadowHtmlComponent :htmlContent="previewContent" :isDark="isDark" />
+                            <MailFrame :body="previewContent" :show-images="alwaysShowImages" />
                         </div>
                         <div v-else-if="sendMailModel.contentType === 'rich'" class="rich-editor">
                             <Toolbar :defaultConfig="toolbarConfig" :editor="editorRef" mode="default" />

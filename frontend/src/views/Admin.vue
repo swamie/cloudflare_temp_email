@@ -23,7 +23,7 @@ import MailsUnknow from './admin/MailsUnknow.vue';
 import About from './common/About.vue';
 import Maintenance from './admin/Maintenance.vue';
 import DatabaseManager from './admin/DatabaseManager.vue';
-import Appearance from './common/Appearance.vue';
+import GeneralSettings from './settings/GeneralSettings.vue';
 import Telegram from './admin/Telegram.vue';
 import Webhook from './admin/Webhook.vue';
 import MailWebhook from './admin/MailWebhook.vue';
@@ -34,7 +34,7 @@ import RedeemCodes from './admin/RedeemCodes.vue';
 
 const {
   adminAuth, showAdminAuth, adminTab, loading,
-  globalTabplacement, showAdminPage, userSettings,
+  showAdminPage, userSettings,
   openSettings
 } = useGlobalState()
 const message = useMessage()
@@ -119,7 +119,7 @@ onMounted(async () => {
         </n-button>
       </template>
     </n-modal>
-    <n-tabs v-if="showAdminPage" type="line" class="km-main-tabs" v-model:value="adminTab" :placement="globalTabplacement">
+    <n-tabs v-if="showAdminPage" type="line" class="km-main-tabs" v-model:value="adminTab">
       <n-tab-pane name="qucickSetup" :tab="t('qucickSetup')">
         <n-tabs key="quick-setup-tabs" type="bar" justify-content="center" animated>
           <n-tab-pane name="database" :tab="t('database')">
@@ -219,7 +219,7 @@ onMounted(async () => {
         </n-tabs>
       </n-tab-pane>
       <n-tab-pane name="appearance" :tab="t('appearance')">
-        <Appearance />
+        <GeneralSettings />
       </n-tab-pane>
       <n-tab-pane name="adminAccount" :tab="t('adminAccount')">
         <div style="display: flex; justify-content: center; padding: 20px;">

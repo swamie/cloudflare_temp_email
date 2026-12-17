@@ -23,6 +23,16 @@ const router = createRouter({
             component: Index
         },
         {
+            path: '/sent',
+            alias: '/:lang/sent',
+            component: Index
+        },
+        {
+            path: '/settings',
+            alias: '/:lang/settings',
+            component: () => import('../views/Settings.vue')
+        },
+        {
             path: '/user',
             alias: '/:lang/user',
             component: User

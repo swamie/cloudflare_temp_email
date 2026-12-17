@@ -10,7 +10,7 @@ if (typeof window !== 'undefined') window.addEventListener('focus', () => { if (
 <script setup>
 // Overwatch accounts (kimolo addition, English only): ranks, predicted ranks, copy email/password, one-click
 // Battle.net login codes. Worker side: worker/src/ow_api. Only the page password is needed (the site password is
-// skipped here, see Header.vue). It is kept in this browser until "Lock".
+// skipped here, see AppShell.vue). It is kept in this browser until "Lock".
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useStorage } from '@vueuse/core'
 import {

@@ -6,11 +6,10 @@ import {
 
 export const useGlobalState = createGlobalState(
     () => {
-        const isDark = useDark({ initialValue: 'dark' })
+        const isDark = useDark({ initialValue: 'light' })
         const toggleDark = useToggle(isDark)
         const loading = ref(false);
         const announcement = useLocalStorage('announcement', '');
-        const useSimpleIndex = useLocalStorage('useSimpleIndex', false);
         const openSettings = ref({
             fetched: false,
             title: '',
@@ -91,18 +90,25 @@ export const useGlobalState = createGlobalState(
         const adminMailTabAddress = ref("");
         const adminSendBoxTabAddress = ref("");
         const mailboxSplitSize = useStorage('mailboxSplitSize', 0.34);
-        const mailListView = useStorage('mailListView', false);
-        const mailListPreviewLineClamp = useStorage('mailListPreviewLineClamp', 2);
-        const useIframeShowMail = useStorage('useIframeShowMail', false);
         const preferShowTextMail = useStorage('preferShowTextMail', false);
         const userJwt = useStorage('userJwt', '');
         const preferredLocale = useStorage('preferredLocale', '');
         const userTab = useSessionStorage('userTab', 'address_management');
-        const indexTab = useSessionStorage('indexTab', 'mailbox');
-        const globalTabplacement = useStorage('globalTabplacement', 'top');
-        const useSideMargin = useStorage('useSideMargin', true);
         const useUTCDate = useStorage('useUTCDate', false);
-        const autoLoadRemoteImages = useStorage('autoLoadRemoteImages', true);
+        // Renamed from autoLoadRemoteImages so remote images are blocked by default for everyone.
+        const alwaysShowImages = useStorage('alwaysShowImages', false);
+        // 'default' | 'comfortable' | 'compact'
+        const mailDensity = useStorage('mailDensity', 'default');
+        // 'none' opens an email in place of the list; 'right' shows it beside the list
+        const readingPane = useStorage('readingPane', 'none');
+        const mailPageSize = useStorage('mailPageSize', 20);
+        const keyboardShortcuts = useStorage('keyboardShortcuts', true);
+        const sidebarCollapsed = useStorage('sidebarCollapsed', false);
+        const sidebarOpen = ref(false);
+        const searchQuery = ref('');
+        const composeOpen = ref(false);
+        const showShortcutHelp = ref(false);
+        const showAddressManage = ref(false);
         const autoRefresh = useStorage('autoRefresh', false);
         const configAutoRefreshInterval = useStorage("configAutoRefreshInterval", 60);
         const userOpenSettings = ref({
@@ -166,20 +172,24 @@ export const useGlobalState = createGlobalState(
             adminMailTabAddress,
             adminSendBoxTabAddress,
             mailboxSplitSize,
-            mailListView,
-            mailListPreviewLineClamp,
-            useIframeShowMail,
             preferShowTextMail,
             userJwt,
             preferredLocale,
             userTab,
-            indexTab,
             userOpenSettings,
             userSettings,
-            globalTabplacement,
-            useSideMargin,
             useUTCDate,
-            autoLoadRemoteImages,
+            alwaysShowImages,
+            mailDensity,
+            readingPane,
+            mailPageSize,
+            keyboardShortcuts,
+            sidebarCollapsed,
+            sidebarOpen,
+            searchQuery,
+            composeOpen,
+            showShortcutHelp,
+            showAddressManage,
             autoRefresh,
             configAutoRefreshInterval,
             telegramApp,
@@ -187,7 +197,6 @@ export const useGlobalState = createGlobalState(
             showAdminPage,
             userOauth2SessionState,
             userOauth2SessionClientID,
-            useSimpleIndex,
             addressPassword,
             browserFingerprint,
         }

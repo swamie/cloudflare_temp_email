@@ -49,8 +49,8 @@ export default defineConfig({
         name: 'Kimolo Mail',
         short_name: 'Kimolo Mail',
         description: 'Kimolo Mail: private, disposable email addresses',
-        theme_color: '#110c1d',
-        background_color: '#110c1d',
+        theme_color: '#f6f8fc',
+        background_color: '#f6f8fc',
         icons: [
           {
             src: '/logo.png',

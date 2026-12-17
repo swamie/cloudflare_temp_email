@@ -6,7 +6,7 @@ import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { useSessionStorage } from '@vueuse/core'
 import { SendRound } from '@vicons/material'
 import { api } from '../../api'
-import ShadowHtmlComponent from '../../components/ShadowHtmlComponent.vue'
+import MailFrame from '../../components/mail/MailFrame.vue'
 import { useGlobalState } from '../../store'
 import { blockRemoteContent } from '../../utils/remote-content-policy'
 import { sanitizeHtml } from '../../utils/sanitize-html'
@@ -15,7 +15,7 @@ const message = useMessage()
 const isPreview = ref(false)
 const editorRef = shallowRef()
 const sending = ref(false)
-const { autoLoadRemoteImages, isDark } = useGlobalState()
+const { alwaysShowImages, isDark } = useGlobalState()
 
 const sendMailModel = useSessionStorage('sendMailByAdminModel', {
     fromName: "",
@@ -37,7 +37,7 @@ const contentTypes = computed(() => [
 
 const previewContent = computed(() => {
     const content = `${sendMailModel.value.content ?? ''}`
-    return autoLoadRemoteImages.value
+    return alwaysShowImages.value
         ? sanitizeHtml(content)
         : blockRemoteContent(content).html
 })
@@ -225,7 +225,7 @@ const handleCreated = (editor) => {
                     </div>
 
                     <div v-if="isPreview && sendMailModel.contentType !== 'text'" class="compose-preview">
-                        <ShadowHtmlComponent :htmlContent="previewContent" :isDark="isDark" />
+                        <MailFrame :body="previewContent" :show-images="alwaysShowImages" />
                     </div>
                     <div v-else-if="sendMailModel.contentType === 'rich'" class="rich-editor">
                         <Toolbar :defaultConfig="toolbarConfig" :editor="editorRef" mode="default" />

@@ -6,21 +6,18 @@ body {
   background: var(--km-bg);
   color: var(--km-text);
   font-family: var(--km-font-body);
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
   scrollbar-color: var(--km-line) transparent;
 }
 
 ::selection {
-  background: var(--km-accent-soft);
+  background: var(--km-selected);
 }
 
-h1, h2, h3, h4,
-.n-card-header__main,
-.n-result-header__title,
-.n-drawer-header__main,
-.n-dialog__title {
-  font-family: var(--km-font-display);
-  letter-spacing: -0.01em;
+h1, h2, h3, h4 {
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 :focus-visible {
@@ -28,39 +25,34 @@ h1, h2, h3, h4,
   outline-offset: 2px;
 }
 
-.n-switch {
-  margin-left: 10px;
-  margin-right: 10px;
-}
-
-/* cards: subtle border instead of heavy fills */
+/* cards: flat white panels */
 .n-card {
-  border: 1px solid var(--km-line-soft);
+  border: 0;
 }
 
 .n-card.n-card--bordered {
-  border-color: var(--km-line-soft);
+  border: 1px solid var(--km-line-soft);
 }
 
 .n-modal .n-card,
 .n-dialog {
-  border: 1px solid var(--km-line);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  border: 0;
+  box-shadow: var(--km-shadow);
 }
 
-/* top-level tabs (inbox, user center, admin): underline bar */
+.n-dialog .n-dialog__title {
+  font-size: 22px;
+  font-weight: 400;
+}
+
+/* top-level tabs (settings, account, admin): underline bar */
 .km-main-tabs > .n-tabs-nav {
   margin-bottom: var(--km-space-4);
 }
 
 .km-main-tabs > .n-tabs-nav .n-tabs-tab {
-  padding: 10px 2px;
-  font-weight: 600;
-  color: var(--km-muted);
-}
-
-.km-main-tabs > .n-tabs-nav .n-tabs-tab--active {
-  color: var(--km-text);
+  padding: 12px 4px;
+  font-weight: 500;
 }
 
 .n-tabs .n-tabs-nav--bar-type {
@@ -71,9 +63,8 @@ h1, h2, h3, h4,
   text-align: left;
 }
 
-/* alerts used as info strips */
 .n-alert {
-  border: 1px solid var(--km-line-soft);
+  border: 0;
 }
 
 /* empty and error states */
@@ -82,8 +73,7 @@ h1, h2, h3, h4,
 }
 
 .n-result .n-result-icon {
-  color: var(--km-accent);
-  opacity: 0.85;
+  color: var(--km-faint);
 }
 
 .n-empty {
@@ -92,8 +82,81 @@ h1, h2, h3, h4,
 
 /* tables in the admin panel */
 .n-data-table .n-data-table-th {
-  font-weight: 700;
+  font-weight: 500;
   color: var(--km-muted);
+}
+
+/* page panel: the white rounded box content sits in */
+.km-panel {
+  background: var(--km-surface);
+  border-radius: var(--km-radius-lg);
+  min-width: 0;
+}
+
+.km-panel--padded {
+  padding: var(--km-space-4) var(--km-space-5);
+}
+
+/* circular icon button, like the webmail toolbars */
+.km-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--km-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.km-icon-btn:hover:not(:disabled) {
+  background: var(--km-hover);
+  color: var(--km-text);
+}
+
+.km-icon-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.km-icon-btn--sm {
+  width: 32px;
+  height: 32px;
+}
+
+.km-icon-btn .n-icon {
+  font-size: 20px;
+}
+
+.km-icon-btn--sm .n-icon {
+  font-size: 18px;
+}
+
+/* hidden but read by screen readers */
+.km-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 6px;
+  border: 1px solid var(--km-line);
+  border-bottom-width: 2px;
+  border-radius: var(--km-radius-sm);
+  background: var(--km-bg);
+  font: 12px var(--km-font-mono);
+  text-align: center;
 }
 
 /* iOS: stop zooming into inputs */

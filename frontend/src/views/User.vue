@@ -11,7 +11,7 @@ import UserMailBox from './user/UserMailBox.vue';
 import UserSendBox from './user/UserSendBox.vue';
 
 const {
-    userTab, globalTabplacement, userSettings, openSettings
+    userTab, userSettings, openSettings
 } = useGlobalState()
 
 const { t } = useScopedI18n('views.User')
@@ -22,7 +22,7 @@ const { t: userMailT } = useScopedI18n('views.user.UserSendBox')
 <template>
     <div>
         <UserBar />
-        <n-tabs v-if="userSettings.user_email" type="line" class="km-main-tabs" v-model:value="userTab" :placement="globalTabplacement">
+        <n-tabs v-if="userSettings.user_email" type="line" class="km-main-tabs" v-model:value="userTab">
             <n-tab-pane name="address_management" :tab="t('address_management')">
                 <AddressMangement />
             </n-tab-pane>
