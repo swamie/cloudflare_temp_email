@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
+import { onKeyStroke, useLocalStorage } from '@vueuse/core'
 import { useMessage } from 'naive-ui'
 import { ContentCopyRound, ArrowDropDownRound, CheckRound, ManageAccountsOutlined, KeyRound } from '@vicons/material'
 import { useScopedI18n } from '@/i18n/app'
@@ -26,6 +26,7 @@ const {
 const { t } = useScopedI18n('components.AddressSwitcher')
 
 const open = ref(false)
+onKeyStroke('Escape', () => { open.value = false })
 const loadingList = ref(false)
 const groups = ref([])
 const localAddressCache = useLocalStorage('LocalAddressCache', [])

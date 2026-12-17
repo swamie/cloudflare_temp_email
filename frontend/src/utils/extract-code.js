@@ -397,9 +397,12 @@ export function getCachedCode(mail) {
     if (id != null && cache.has(id)) return cache.get(id);
     const raw = mail.html || mail.message || '';
     const isHtml = /<[a-z!][^>]*>/i.test(raw);
+    // With an HTML body, read the HTML: the parser's "text" for HTML-only
+    // mail is tag-stripped with no line breaks, which hides codes that sit
+    // on their own line. htmlToText keeps the breaks and drops hidden text.
     const result = extractCode({
         subject: mail.subject || '',
-        text: mail.text || (isHtml ? '' : raw),
+        text: isHtml ? '' : (mail.text || raw),
         html: isHtml ? raw : '',
         mailId: id ?? null,
     });

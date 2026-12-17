@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { StarRound, StarBorderRound, DeleteOutlineRound, MarkEmailUnreadOutlined, DraftsOutlined, AttachFileRound } from '@vicons/material'
 import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../../store'
-import { parseSender, formatListDate, formatFullDate, makeSnippet, avatarLetter, avatarColor } from '../../utils/mail-format'
+import { parseSender, formatListDate, formatFullDate, makeSnippet, mailPlainText, avatarLetter, avatarColor } from '../../utils/mail-format'
 import CodeChip from './CodeChip.vue'
 
 const props = defineProps({
@@ -24,7 +24,7 @@ const { t, locale } = useScopedI18n('components.MailRow')
 const { useUTCDate, mailDensity } = useGlobalState()
 
 const sender = computed(() => parseSender(props.mail.source))
-const snippet = computed(() => makeSnippet(props.mail.text))
+const snippet = computed(() => makeSnippet(mailPlainText(props.mail)))
 const time = computed(() => formatListDate(props.mail.created_at, { utc: useUTCDate.value, locale: locale.value }))
 const fullTime = computed(() => formatFullDate(props.mail.created_at, { utc: useUTCDate.value, locale: locale.value }))
 const hasAttachments = computed(() => (props.mail.attachments?.length || 0) > 0)
@@ -73,7 +73,7 @@ const stop = (fn) => (event) => { event.stopPropagation(); fn() }
     </div>
   </div>
 
-  <div v-else class="km-mrow" :class="{ 'km-mrow--unread': unread, 'km-mrow--checked': checked }" data-testid="mail-row"
+  <div v-else class="km-mrow" :class="{ 'km-mrow--unread': unread, 'km-mrow--checked': checked, 'km-mrow--active': active, 'km-mrow--focused': focused }" data-testid="mail-row"
     @click="emit('open')">
     <button type="button" class="km-mrow__avatar" :style="{ background: checked ? 'var(--km-accent)' : avatarColor(sender.address) }"
       :aria-label="t('select')" @click.stop="emit('toggle-check')">
@@ -275,6 +275,14 @@ const stop = (fn) => (event) => { event.stopPropagation(); fn() }
   padding: 10px 12px 10px 14px;
   background: var(--km-surface);
   cursor: pointer;
+}
+
+.km-mrow--active {
+  background: var(--km-selected);
+}
+
+.km-mrow--focused {
+  box-shadow: inset 3px 0 0 var(--km-accent);
 }
 
 .km-mrow--checked {

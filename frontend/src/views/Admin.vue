@@ -107,7 +107,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div v-if="openSettings.fetched && userSettings.fetched">
+  <div v-if="openSettings.fetched && userSettings.fetched" class="km-panel km-page">
     <n-modal v-model:show="showAdminPasswordModal" :closable="false" :closeOnEsc="false" :maskClosable="false"
       preset="dialog" :title="t('accessHeader')" :show-icon="false" style="max-width: 420px;">
       <p class="km-modal-tip">{{ t('accessTip') }}</p>
@@ -254,6 +254,17 @@ onMounted(async () => {
 .km-modal-tip {
   margin: 0 0 var(--km-space-3);
   color: var(--km-muted);
+}
+
+.km-page {
+  padding: 8px 20px 24px;
+}
+
+@media (max-width: 767px) {
+  .km-page {
+    padding: 4px 8px 16px;
+    border-radius: 0;
+  }
 }
 
 .n-pagination {

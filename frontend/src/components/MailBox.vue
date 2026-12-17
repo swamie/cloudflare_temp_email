@@ -15,6 +15,7 @@ import { useMailLocalState } from '../utils/mail-local-state'
 import { useSnackbar } from '../utils/snackbar'
 import { getCachedCode } from '../utils/extract-code'
 import { copyFound } from './mail/copy-found'
+import { mailPlainText } from '../utils/mail-format'
 import MailRow from './mail/MailRow.vue'
 import MailView from './mail/MailView.vue'
 
@@ -95,7 +96,7 @@ const searchText = computed(() => `${props.searchQuery || ''} ${ownFilter.value 
 const data = computed(() => {
   const keyword = searchText.value
   if (!keyword) return rawData.value
-  return rawData.value.filter((mail) => [mail.subject, mail.source, mail.text, mail.address]
+  return rawData.value.filter((mail) => [mail.subject, mail.source, mailPlainText(mail), mail.address]
     .some((field) => String(field || '').toLowerCase().includes(keyword)))
 })
 
@@ -548,7 +549,7 @@ defineExpose({ refresh })
         <template v-if="data.length">
           <MailRow v-for="(mail, index) in data" :key="mail.id" :mail="mail" :unread="isUnread(mail)"
             :starred="isStarred(mail)" :checked="selectedSet.has(mail.id)" :focused="index === focusIndex"
-            :data-focused="index === focusIndex" :active="curMail?.id === mail.id" :mobile="isMobile"
+            :data-focused="index === focusIndex" :active="curMail?.id === mail.id" :mobile="isMobile || readingPane === 'right'"
             :show-to="showEMailTo" :can-delete="enableUserDeleteEmail" @open="openMail(mail)"
             @toggle-check="toggleCheck(mail)" @toggle-star="toggleStar(mail)" @delete="confirmDelete([mail])"
             @toggle-read="setRead(mail, isUnread(mail))" />

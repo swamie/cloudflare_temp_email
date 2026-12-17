@@ -67,7 +67,7 @@ const collapsed = computed(() => !isMobile.value && sidebarCollapsed.value)
           <span v-if="!collapsed" class="km-side__label">{{ item.label }}</span>
         </button>
       </li>
-      <li v-if="!isMobile">
+      <li v-if="!isMobile && settings.address">
         <button type="button" class="km-side__item" :title="t('shortcuts')" @click="showShortcutHelp = true">
           <n-icon :component="KeyboardOutlined" />
           <span v-if="!collapsed" class="km-side__label">{{ t('shortcuts') }}</span>

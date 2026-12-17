@@ -1,4 +1,5 @@
 <script setup>
+import { onKeyStroke } from '@vueuse/core'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
@@ -20,6 +21,7 @@ const {
 const { t, locale } = useScopedI18n('components.AccountMenu')
 
 const open = ref(false)
+onKeyStroke('Escape', () => { open.value = false })
 const signedIn = computed(() => !!userSettings.value.user_email)
 const name = computed(() => userSettings.value.user_email || settings.value.address || '')
 

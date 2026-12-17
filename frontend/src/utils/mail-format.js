@@ -46,6 +46,20 @@ export function formatFullDate(created, { utc = false, locale } = {}) {
     })
 }
 
+import { htmlToText } from './extract-code'
+
+// Readable plain text of a parsed mail, for previews. HTML bodies go
+// through htmlToText (keeps word breaks, drops hidden preheaders).
+const plainCache = new WeakMap()
+export function mailPlainText(mail) {
+    if (!mail || typeof mail !== 'object') return ''
+    if (plainCache.has(mail)) return plainCache.get(mail)
+    const body = String(mail.message || '')
+    const value = /<[a-z!][^>]*>/i.test(body) ? htmlToText(body) : (mail.text || body)
+    plainCache.set(mail, value)
+    return value
+}
+
 // One-line preview text for the list row.
 export function makeSnippet(text, max = 200) {
     return String(text || '').replace(/\s+/g, ' ').trim().slice(0, max)

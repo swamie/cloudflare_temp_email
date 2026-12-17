@@ -66,7 +66,7 @@ const onSearchKey = (event) => {
 
     <div class="km-top__end">
       <AddressSwitcher v-if="settings.address && !isMobile" class="km-top__addr" />
-      <button v-if="!isMobile && mailPage && keyboardShortcuts" type="button" class="km-icon-btn" :title="t('help')"
+      <button v-if="!isMobile && mailPage && keyboardShortcuts && settings.address" type="button" class="km-icon-btn" :title="t('help')"
         :aria-label="t('help')" @click="showShortcutHelp = true">
         <n-icon :component="HelpOutlineRound" />
       </button>

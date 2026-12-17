@@ -1,4 +1,5 @@
 <script setup>
+import { onKeyStroke } from '@vueuse/core'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { SettingsOutlined, CloseRound } from '@vicons/material'
@@ -15,6 +16,7 @@ const { t, locale } = useScopedI18n('components.QuickSettings')
 const { languageOptions, currentLocale, changeLocale } = useLocaleSwitch()
 
 const open = ref(false)
+onKeyStroke('Escape', () => { open.value = false })
 
 const seeAll = async () => {
   open.value = false

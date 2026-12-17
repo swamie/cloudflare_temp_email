@@ -9,6 +9,7 @@ import { useGlobalState } from '../store'
 import { useIsMobile } from '../utils/composables'
 import { useSnackbar } from '../utils/snackbar'
 import { formatListDate, formatFullDate, makeSnippet } from '../utils/mail-format'
+import { htmlToText } from '../utils/extract-code'
 import { escapeHtml, textToHtml } from '../utils/mail-document'
 import { sanitizeHtml } from '../utils/sanitize-html'
 import { blockRemoteContent } from '../utils/remote-content-policy'
@@ -58,7 +59,7 @@ const parseRow = (item) => {
   } catch (error) {
     console.log(error)
   }
-  const plain = item.is_html ? String(item.content || '').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ') : item.content
+  const plain = item.is_html ? htmlToText(String(item.content || '')) : item.content
   item.snippet = makeSnippet(plain)
   return item
 }
