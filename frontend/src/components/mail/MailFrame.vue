@@ -14,7 +14,7 @@ const props = defineProps({
 })
 
 const frame = ref(null)
-const height = ref(160)
+const height = ref(80)
 let observer = null
 let pollTimer = null
 
@@ -23,7 +23,11 @@ const srcdoc = computed(() => buildMailDocument(props.body, { showImages: props.
 const measure = () => {
   const doc = frame.value?.contentDocument
   if (!doc?.documentElement) return
-  const next = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight || 0)
+  // Measure the body, not the document: the document is never shorter
+  // than the frame, so a short email could never shrink it.
+  const body = doc.body
+  if (!body) return
+  const next = Math.ceil(Math.max(body.getBoundingClientRect().height, body.scrollHeight)) + 2
   if (next && Math.abs(next - height.value) > 1) height.value = next
 }
 
@@ -51,7 +55,7 @@ const onLoad = () => {
   }, 250)
 }
 
-watch(srcdoc, () => { height.value = 160 })
+watch(srcdoc, () => { height.value = 80 })
 onBeforeUnmount(cleanup)
 
 defineExpose({
@@ -77,7 +81,7 @@ defineExpose({
 .km-frame__iframe {
   display: block;
   width: 100%;
-  min-height: 120px;
+  min-height: 48px;
   border: 0;
   background: #fff;
   color-scheme: light;

@@ -76,7 +76,7 @@ export function prepareMailBody(mail, { showImages = false } = {}) {
 
 const BASE_STYLE = `
 html,body{margin:0;padding:0;background:#fff;color:#222;}
-body{font:14px/1.5 Roboto,'Segoe UI',system-ui,-apple-system,Arial,sans-serif;overflow-wrap:anywhere;word-wrap:break-word;}
+body{display:flow-root;font:14px/1.5 Roboto,'Segoe UI',system-ui,-apple-system,Arial,sans-serif;overflow-wrap:anywhere;word-wrap:break-word;}
 img{max-width:100%;height:auto;}
 table{max-width:100%;}
 pre{white-space:pre-wrap;}
