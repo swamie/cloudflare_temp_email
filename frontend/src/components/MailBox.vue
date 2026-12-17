@@ -571,7 +571,7 @@ defineExpose({ refresh })
         @reply="replyMail" @forward="forwardMail" />
     </div>
     <div v-else-if="readingPane === 'right' && !isMobile" class="km-box__view km-box__view--empty">
-      <p>{{ t('noneSelected') }}</p>
+      <p>{{ t('noOpenEmail') }}</p>
     </div>
   </div>
 </template>

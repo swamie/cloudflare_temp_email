@@ -718,6 +718,7 @@ export const deMessages = {
   "components.MailBox.list": "E-Mails",
   "components.MailBox.noMatches": "Keine E-Mails auf dieser Seite passen zur Suche.",
   "components.MailBox.noneSelected": "Wähle zuerst E-Mails aus",
+  "components.MailBox.noOpenEmail": "Wähle eine E-Mail zum Lesen aus",
   "components.MailBox.select_all": "Alle",
   "components.MailBox.select_none": "Keine",
   "components.MailBox.select_read": "Gelesen",

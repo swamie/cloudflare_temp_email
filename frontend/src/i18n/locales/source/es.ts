@@ -718,6 +718,7 @@ export const esMessages = {
   "components.MailBox.list": "Correos",
   "components.MailBox.noMatches": "Ningún correo de esta página coincide con tu búsqueda.",
   "components.MailBox.noneSelected": "Primero selecciona correos",
+  "components.MailBox.noOpenEmail": "Selecciona un correo para leerlo",
   "components.MailBox.select_all": "Todos",
   "components.MailBox.select_none": "Ninguno",
   "components.MailBox.select_read": "Leídos",

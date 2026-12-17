@@ -72,6 +72,7 @@ export const MESSAGE_REGISTRY = {
     "list": { "en": "Emails", "zh": "邮件列表" },
     "noMatches": { "en": "No emails on this page match your search.", "zh": "当前页没有匹配的邮件。" },
     "noneSelected": { "en": "Select emails first", "zh": "请先选择邮件" },
+    "noOpenEmail": { "en": "Select an email to read", "zh": "选择一封邮件以阅读" },
     "select_all": { "en": "All", "zh": "全部" },
     "select_none": { "en": "None", "zh": "不选" },
     "select_read": { "en": "Read", "zh": "已读" },

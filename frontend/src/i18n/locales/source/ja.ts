@@ -718,6 +718,7 @@ export const jaMessages = {
   "components.MailBox.list": "メール一覧",
   "components.MailBox.noMatches": "このページに一致するメールはありません。",
   "components.MailBox.noneSelected": "先にメールを選択してください",
+  "components.MailBox.noOpenEmail": "読むメールを選択してください",
   "components.MailBox.select_all": "すべて",
   "components.MailBox.select_none": "選択解除",
   "components.MailBox.select_read": "既読",

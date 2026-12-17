@@ -718,6 +718,7 @@ export const ptBRMessages = {
   "components.MailBox.list": "E-mails",
   "components.MailBox.noMatches": "Nenhum e-mail desta página corresponde à pesquisa.",
   "components.MailBox.noneSelected": "Selecione e-mails primeiro",
+  "components.MailBox.noOpenEmail": "Selecione um e-mail para ler",
   "components.MailBox.select_all": "Todos",
   "components.MailBox.select_none": "Nenhum",
   "components.MailBox.select_read": "Lidos",
