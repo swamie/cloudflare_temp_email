@@ -156,7 +156,7 @@ These concepts are related, but they identify different objects:
 
 | Concept | Description |
 |---------|-------------|
-| User account | Signs in to the user center and can link and manage multiple mailboxes. The account email is not automatically a sending or receiving address |
+| User account | Signs in to the Account page and can link and manage multiple mailboxes. The account email is not automatically a sending or receiving address |
 | Mailbox | The user-facing object that contains an inbox, sent mail, sending capability, and mailbox settings |
 | Email address | The concrete value that identifies a mailbox, such as `name@example.com`. The current mailbox is authenticated by its Address JWT |
 | Send permission and balance | Permission and balance records in `address_sender` are managed independently **per email address**; user roles configured by `NO_LIMIT_SEND_ROLE` can bypass address balance checks |

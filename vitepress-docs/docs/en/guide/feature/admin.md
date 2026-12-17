@@ -25,7 +25,7 @@ same role to that user in user management.
 
 ## Mailbox List Sorting
 
-**Admin Console → Mailbox Management → Mailboxes** supports column sorting. Click a column header to toggle ascending/descending order for:
+**Admin Console → Addresses → All addresses** supports column sorting. Click a column header to toggle ascending/descending order for:
 
 - ID
 - Email Address
