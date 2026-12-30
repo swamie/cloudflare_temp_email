@@ -27,8 +27,9 @@ watchEffect(() => {
     document.documentElement.style.setProperty(k, v)
   }
   document.documentElement.style.colorScheme = isDark.value ? 'dark' : 'light'
+  document.documentElement.dataset.kmMode = isDark.value ? 'dark' : 'light'   // base.css shows the stars in the dark theme
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-    meta.setAttribute('content', isDark.value ? '#141414' : '#f6f8fc')
+    meta.setAttribute('content', isDark.value ? '#050507' : '#fbfbfa')
   })
 })
 
