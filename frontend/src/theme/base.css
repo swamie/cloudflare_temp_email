@@ -1,9 +1,18 @@
 /* Global styles for Kimolo Mail. Colours, radius and spacing come from theme/tokens.ts (--km-*). */
 
+/* The page is a pinboard, as in the kimolo panel: an even grid of dots on <html>, so the stars below can sit over it. */
+html {
+  background: var(--km-bg) radial-gradient(var(--km-line-soft) 1px, transparent 1.3px) 0 0 / 18px 18px fixed;
+}
+
+/* Naive UI paints the body with the page colour; clear it so the pinboard and stars show through. */
+body {
+  background: transparent !important;
+}
+
 html,
 body {
   margin: 0;
-  background: var(--km-bg);
   color: var(--km-text);
   font-family: var(--km-font-body);
   font-size: 14px;
@@ -177,4 +186,38 @@ kbd {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* Dark theme only: stars that twinkle behind the page (App.vue sets data-km-mode on <html>). */
+html[data-km-mode="dark"] body::before,
+html[data-km-mode="dark"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+html[data-km-mode="dark"] body::before {
+  background-image: radial-gradient(circle, #dbeafe 0 1px, transparent 1.6px), radial-gradient(circle, #93c5fd 0 1.5px, transparent 2.4px);
+  background-size: 173px 139px, 311px 263px;
+  background-position: 31px 17px, 205px 151px;
+  animation: km-twinkle 3.7s ease-in-out infinite alternate;
+}
+
+html[data-km-mode="dark"] body::after {
+  background-image: radial-gradient(circle, #7dd3fc 0 1.2px, transparent 1.9px), radial-gradient(circle, rgba(255, 255, 255, 0.8) 0 0.8px, transparent 1.4px);
+  background-size: 229px 197px, 97px 113px;
+  background-position: 120px 83px, 61px 47px;
+  animation: km-twinkle 5.3s ease-in-out -2s infinite alternate-reverse;
+}
+
+@keyframes km-twinkle {
+  from { opacity: 0.12; }
+  to { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-km-mode="dark"] body::before,
+  html[data-km-mode="dark"] body::after { animation: none; }
 }
