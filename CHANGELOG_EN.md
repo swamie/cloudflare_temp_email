@@ -27,6 +27,7 @@
 
 ### Bug Fixes
 
+- fix: |E2E| The Docker test frontend proxies only `/admin/` paths to the worker, matching the worker's API paths, so reloading the `/admin` page no longer gets the worker's "Not Found"; this fixes the always-failing "persists the selected D1 plan and restores it after reload" test
 - fix: |Frontend| Email bodies now render in a sandboxed iframe (no scripts, with a content security policy) and images from the web stay hidden until you click Show images, or turn on Always show images in Settings; Sent mail and the Telegram mail page work the same way. HTML emails could previously run scripts or reveal when they were opened
 - fix: |Admin| Two hints containing `@` broke the translator and now show correctly
 - fix: |Mail| Lowercase the recipient address before lookup and storage; senders such as Blizzard address mail as typed (`MSTATO@`), which stored it under an uppercase address that the exact-match, lowercase inbox query never returned

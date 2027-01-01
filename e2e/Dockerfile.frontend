@@ -17,6 +17,8 @@ RUN openssl req -x509 -newkey rsa:2048 -keyout /tmp/key.pem -out /tmp/cert.pem \
 # Allow Docker internal hostnames (e.g. "frontend") to pass Vite's host check.
 # Configure HTTPS with self-signed cert for secure context (WebAuthn/crypto.subtle).
 # Proxy API paths to the worker to avoid mixed-content (HTTPS->HTTP) blocking.
+# "/admin/" keeps its slash, as in the worker's API_PATHS, so the /admin page itself
+# is still served by Vite (a bare "/admin" sent page reloads to the API: Not Found).
 RUN mv vite.config.js vite.config.original.js && \
     echo 'import config from "./vite.config.original.js";\
 import fs from "fs";\
@@ -30,7 +32,7 @@ config.server = {\
   },\
   proxy: {\
     "/api": { target: workerTarget, changeOrigin: true },\
-    "/admin": { target: workerTarget, changeOrigin: true },\
+    "/admin/": { target: workerTarget, changeOrigin: true },\
     "/user_api": { target: workerTarget, changeOrigin: true },\
     "/open_api": { target: workerTarget, changeOrigin: true },\
     "/redeem_api": { target: workerTarget, changeOrigin: true },\
